@@ -7,12 +7,14 @@ meteo_foret:
 
 bdiff:
   type: zip_csv
+  # exports manuels de bdiff.agriculture.gouv.fr (pas d'API), versionnés dans le dépôt
   paths:
-    - data/incendies.zip
-    - data/incendies_2015_2024.zip
+    - pipeline/raw/bdiff_2015_2024.zip
+    - pipeline/raw/bdiff_2025.zip
 
 carroyage_dfci:
   type: shapefile
+  archive_url: https://static.data.gouv.fr/resources/carroyage-dfci-france-2-km/20160607-104129/CARRO_DFCI_2x2_L93.7z
   paths:
     - data/dfci/CARRO_DFCI_2x2_L93/CARRO_DFCI_2X2_L93.shp
 
@@ -31,7 +33,15 @@ interventions_sdis:
     - https://static.data.gouv.fr/resources/interventions-realisees-par-les-services-d-incendie-et-de-secours/20260702-094350/interventions2024.csv
 
 bdforet_v2:
+  type: snapshot
+  # BD Forêt V2 agrégée par commune (surfaces par formation végétale et essence), générée depuis le WFS IGN
+  # par la source bdforet_v2_wfs ci-dessous. Instantané versionné : le WFS prend environ 40 minutes.
+  paths:
+    - pipeline/raw/bdforet_v2_occitanie.csv.gz
+
+bdforet_v2_wfs:
   type: wfs_foret
+  optional: true   # lancé seulement avec --only bdforet_v2_wfs
   # un département à la fois (WFS IGN, découpé par commune avant chargement)
   paths:
     # - "31"

@@ -5,3 +5,4 @@ requests
 PyYAML
 python-dotenv
 truststore
+py7zr
