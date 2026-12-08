@@ -24,7 +24,7 @@ Echéance : être prêt pour la saison 2027
 | Q3 | Comment adapter la planification saisonnière des moyens de surveillance à l'évolution du risque d'incendie ? | Déterminer les périodes prioritaires et adapter la mobilisation des moyens humains et matériels | Mouad |
 
 
-## 3. Toutes Les questions 
+## 3. Toutes les questions 
 
 | N° | Question | Décision qu'elle éclaire | Proposée par |
 |---|---|---|---|
