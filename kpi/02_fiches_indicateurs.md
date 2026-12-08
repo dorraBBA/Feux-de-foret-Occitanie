@@ -1,335 +1,6 @@
-# Fiches d'indicateurs
-
-Objectifs de référence : `docs/analyse/objectifs.md`. Chaque fiche suit le modèle du cours : 9 champs, test d'un paramètre, RACER, garde-fous, risque résiduel.
-
-## Sommaire
-
-| KPI | Objectif | Rôle | Intitulé |
-|---|---|---|---|
-| 1.1 | 1 | Principal | Nombre moyen annuel de départs de feu par commune |
-| 1.2 | 1 | Secondaire | Part de la surface forestière par commune |
-| 2.1 | 2 | Principal | Taux de départs de feu par niveau de danger |
-| 2.2 | 2 | Secondaire | Part des journées nécessitant une surveillance renforcée |
-| 3.1 | 3 | Principal | Indice de saisonnalité des départs de feu |
-| 3.2 | 3 | Secondaire | Jours d'indice supérieur ou égal à N par mois |
-| 4.1 | 4 | Principal (proxy) | Part des départs de feu éloignés d'un point d'appui |
-
-## Consigne
-
-1. Écrire la formule de l'indicateur : numérateur, dénominateur, paramètres.
-2. Choisir un paramètre, changer sa valeur : dire ce qui change dans la fiche, décision comprise, et ce qui ne change pas.
-3. Ouvrir les données : écrire la source exacte et la ligne de faisabilité. Si un terme de la formule n'a pas de champ, écrire le proxy, son biais et le sens du biais (surestimation ou sous-estimation).
-
----
-
-# Objectif 1 — Cartographier les zones les plus exposées aux incendies
-
-## KPI 1.1 (principal) — Nombre moyen annuel de départs de feu par commune
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | Quelles sont les 10 communes de Haute-Garonne qui enregistrent le plus de départs de feu ? Objectif 1. |
-| 2. Formule | Numérateur : nombre total de départs de feu dans la commune. Dénominateur : nombre d'années étudiées. KPI = nombre de départs de feu / nombre d'années. Unité : feux par commune et par an. |
-| 3. Paramètres | Période : 5 ou 10 ans ; territoire : Haute-Garonne (31) ; nombre de communes : Top 10. |
-| 4. Périmètre, période, granularité, fréquence | Haute-Garonne ; période proposée : 2016–2025 ; commune ; recalcul annuel. |
-| 5. Source et champs | BDIFF : date, commune, département. IGN Admin Express : limites communales. IGN BD Forêt V2 : couverture forestière. Fiches : `docs/sources/fiche-BDIFF.md`, `docs/sources/fiche-BD-Foret-V2.md`. |
-| 6. Lignes utilisables | Non vérifiées : export BDIFF non ouvert. À mesurer : part des lignes avec date, commune et département renseignés. |
-| 7. Proxy et biais | Si les coordonnées exactes manquent, utiliser la commune déclarée. Biais : considérer toute la commune comme exposée surestime la surface réellement concernée. |
-| 8. Décision éclairée | Classer les communes et proposer une surveillance prioritaire dans les 10 premières, en tenant compte de leur couverture forestière. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer de 10 à 15 communes.
-
-- Ce qui change : la carte affiche 15 communes au lieu de 10 ; la surveillance pourrait être répartie sur davantage de territoires.
-- Ce qui ne change pas : la formule, les sources, la période et la méthode de calcul.
-- Décision : élargir la liste des communes prioritaires si les ressources le permettent.
-
-**RACER :**
-
-- Relevant : permet d'identifier les communes prioritaires.
-- Accepted : à confirmer avec le SDIS 31.
-- Credible : oui si les données historiques sont complètes.
-- Easy : simple comptage des départs de feu par commune.
-- Robust : dépend de la période et de la qualité des localisations.
-
-**Garde-fous :**
-
-- Afficher le nombre total de feux avec la moyenne annuelle.
-- Fixer la période avant de calculer le classement.
-- Ne pas considérer toute la commune comme présentant le même risque.
-- Vérifier les communes ayant peu de données.
-
-**Risque résiduel :** les feux non déclarés ne sont pas comptabilisés et le passé ne garantit pas le risque futur.
-
----
-
-## KPI 1.2 (secondaire) — Part de la surface forestière par commune
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | Quelle proportion de chaque commune est couverte par la forêt ? Complément de l'objectif 1. |
-| 2. Formule | Numérateur : surface forestière de la commune. Dénominateur : surface totale de la commune. KPI = (surface forestière / surface totale) × 100. Unité : %. |
-| 3. Paramètres | Territoire : Haute-Garonne ; type de végétation ; millésime BD Forêt V2. |
-| 4. Périmètre, période, granularité, fréquence | Haute-Garonne ; commune ; mise à jour selon les données IGN. |
-| 5. Source et champs | IGN BD Forêt V2 : polygones forestiers et géométrie. IGN Admin Express : limites communales. Fiche : `docs/sources/fiche-BD-Foret-V2.md`. |
-| 6. Lignes utilisables | Non vérifiées : fichiers géographiques à ouvrir. |
-| 7. Proxy et biais | Les polygones forestiers IGN estiment la couverture forestière. Biais : un millésime ancien (2007–2018) peut surestimer ou sous-estimer la surface forestière actuelle. |
-| 8. Décision éclairée | Compléter le classement des communes avec leur couverture forestière. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** modifier les types de végétation inclus.
-
-- Ce qui change : la surface forestière calculée et la comparaison entre communes.
-- Ce qui ne change pas : les départs de feu historiques et les limites administratives.
-- Décision : réexaminer les priorités si l'exposition forestière estimée change.
-
-**RACER :**
-
-- Relevant : complète l'analyse territoriale.
-- Accepted : à confirmer avec le SDIS 31.
-- Credible : dépend du millésime IGN.
-- Easy : nécessite une jointure spatiale.
-- Robust : sensible à la définition de la forêt.
-
-**Garde-fous :**
-
-- Afficher le millésime des données.
-- Ne pas confondre couverture forestière et probabilité d'incendie.
-- Vérifier les différences entre les dates des données géographiques.
-
-**Risque résiduel :** la couverture forestière ne dit rien sur la cause ni sur la fréquence des départs de feu.
-
----
-
-# Objectif 2 — Mesurer la relation entre la Météo des forêts et les départs de feu
-
-## KPI 2.1 (principal) — Taux de départs de feu par niveau de danger
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | À partir de quel niveau de danger de la Météo des forêts observe-t-on une hausse nette des départs de feu en Occitanie ? Objectif 2. |
-| 2. Formule | Numérateur : nombre de départs de feu enregistrés au niveau de danger étudié. Dénominateur : nombre de journées-départements de ce niveau. KPI = nombre de départs de feu / nombre de journées-départements du niveau. Unité : feux par journée-département. |
-| 3. Paramètres | Niveaux : 1 à 4 de `niveau_j1` ; période : au moins 3 années communes ; territoire : Occitanie. |
-| 4. Périmètre, période, granularité, fréquence | Occitanie ; période proposée : 2024–2026 sous réserve de disponibilité ; département et jour ; recalcul après chaque saison. |
-| 5. Source et champs | BDIFF : date, commune, département. Archives de la Météo des forêts : date, département, niveau de danger. Fiches : `docs/sources/fiche-BDIFF.md`, `docs/sources/fiche-Archives-meteo-des-forets.md`. |
-| 6. Lignes utilisables | Non vérifiées : exports à ouvrir. À mesurer : part des enregistrements avec date, département et niveau de danger permettant le croisement. |
-| 7. Proxy et biais | Le danger départemental remplace le danger local exact. Biais : le danger réel à l'endroit de l'incendie peut être surestimé ou sous-estimé selon les conditions locales. |
-| 8. Décision éclairée | Identifier le premier niveau de danger associé à une hausse nette des départs de feu et proposer un seuil de surveillance renforcée. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer le seuil de déclenchement de « élevé » à « modéré ».
-
-- Ce qui change : davantage de journées peuvent nécessiter une surveillance renforcée, ce qui augmente potentiellement les coûts.
-- Ce qui ne change pas : la formule, les données historiques et les taux calculés pour chaque niveau.
-- Décision : comparer les deux seuils avant de choisir celui qui correspond aux risques et aux moyens disponibles.
-
-**RACER :**
-
-- Relevant : directement lié au déclenchement de la surveillance.
-- Accepted : à confirmer avec le SDIS 31.
-- Credible : oui si les données météorologiques et les incendies sont correctement croisés.
-- Easy : nécessite un regroupement par date, département et niveau.
-- Robust : sensible à la qualité des données et aux années étudiées.
-
-**Garde-fous :**
-
-- Afficher le nombre de feux et le nombre de journées-départements par niveau.
-- Ne pas comparer uniquement les nombres bruts de feux.
-- Fixer la période avant l'analyse.
-- Vérifier les niveaux représentés par peu de journées.
-
-**Risque résiduel :** la météo n'explique pas toutes les causes des départs de feu ; 2 à 3 saisons ne prouvent pas une causalité.
-
----
-
-## KPI 2.2 (secondaire) — Part des journées nécessitant une surveillance renforcée
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | Combien de journées nécessiteraient une surveillance renforcée selon le seuil choisi ? Complément de l'objectif 2. |
-| 2. Formule | Numérateur : nombre de journées-départements dont le danger est supérieur ou égal au seuil. Dénominateur : nombre total de journées-départements observées. KPI = (journées-départements au-dessus du seuil / journées-départements observées) × 100. Unité : %. |
-| 3. Paramètres | Seuil : niveau 2, 3 ou 4 ; période ; départements d'Occitanie. |
-| 4. Périmètre, période, granularité, fréquence | Occitanie ; saison de la Météo des forêts ; département et jour ; calcul mensuel et annuel. |
-| 5. Source et champs | Archives de la Météo des forêts : date, département, niveau de danger. Fiche : `docs/sources/fiche-Archives-meteo-des-forets.md`. |
-| 6. Lignes utilisables | Non vérifiées pour l'Occitanie : fichiers 2024 et 2026 ouverts (96 départements), fichier 2025 non ouvert. |
-| 7. Proxy et biais | Les journées au-dessus du seuil estiment la charge de surveillance. Biais : surestime la mobilisation réelle si plusieurs zones sont couvertes par les mêmes équipes. |
-| 8. Décision éclairée | Estimer la charge de surveillance et vérifier sa compatibilité avec les moyens du SDIS 31. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer le seuil de « élevé » à « modéré ».
-
-- Ce qui change : la part de journées nécessitant une surveillance augmente ou reste identique.
-- Ce qui ne change pas : les archives, les dates et les départements étudiés.
-- Décision : réévaluer les effectifs et les coûts avant de retenir le seuil.
-
-**RACER :**
-
-- Relevant : mesure la charge potentielle de surveillance.
-- Accepted : à confirmer avec le SDIS 31.
-- Credible : dépend de la complétude des archives.
-- Easy : simple comptage par niveau de danger.
-- Robust : dépend du seuil choisi.
-
-**Garde-fous :**
-
-- Afficher le nombre absolu de journées-départements avec le pourcentage.
-- Distinguer les journées-départements des journées calendaires.
-- Ne pas confondre journée au-dessus du seuil et intervention réelle.
-- Vérifier les moyens humains et financiers disponibles.
-
-**Risque résiduel :** un jour au-dessus du seuil sans feu n'est pas forcément une fausse alerte : le dispositif a pu fonctionner.
-
----
-
-# Objectif 3 — Évolution spatio-temporelle du risque (Haute-Garonne, Occitanie, France)
-
-## KPI 3.1 (principal) — Indice de saisonnalité des départs de feu
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | En quels mois renforcer les effectifs, et la Haute-Garonne diffère-t-elle de l'Occitanie et de la France ? Objectif 3. |
-| 2. Formule | Numérateur : nombre de départs de feu du mois m. Dénominateur : nombre de départs de feu de l'année. Unité : % de l'année. |
-| 3. Paramètres | Période (3 ou 5 ans ; 2020–2025 proposé) ; mois ou trimestre ; territoire (31, Occitanie, France). |
-| 4. Périmètre, période, granularité, fréquence | Haute-Garonne, Occitanie, France métropolitaine ; mois ; recalcul annuel après validation de la campagne BDIFF. |
-| 5. Source et champs | BDIFF (export CSV, `bdiff.agriculture.gouv.fr/incendies`) : `Alerte` (date), `Département`. Fiche : `docs/sources/fiche-BDIFF.md`. |
-| 6. Lignes utilisables | Non vérifiées : export CSV non ouvert. À mesurer : part des lignes avec `Alerte` et `Département` renseignés. |
-| 7. Proxy et biais | Un feu est rattaché au mois de son alerte, même s'il dure plusieurs jours (date d'alerte, pas de début réel) : biais faible sur le mois. Exhaustivité moindre avant 2020 hors aire méditerranéenne : sous-estimation des feux en Haute-Garonne. |
-| 8. Décision éclairée | Valeur élevée sur un mois : y concentrer les effectifs. Répartition étalée : vigilance régulière. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer de 3 à 5 ans.
-
-- Ce qui change : la valeur, qui est lissée des années atypiques.
-- Ce qui ne change pas : la définition du feu et la source.
-- Décision : ne change que si le mois de pic change.
-
-**RACER :**
-
-- Relevant : lié aux effectifs par période.
-- Accepted : à confirmer avec le SDIS 31 (définition de « départ de feu »).
-- Credible : oui si la période et la date de référence sont fixées.
-- Easy : simple comptage par mois.
-- Robust : fragile avec peu de feux.
-
-**Garde-fous :**
-
-- Volume : nombre de feux affiché à côté de la part.
-- Seuil plancher : en dessous de N feux par an (à fixer avant les résultats), la part n'est pas lue.
-- Règle fixée à l'avance : période et date de référence écrites avant les résultats.
-- Détournement possible : choisir la période d'une seule saison favorable pour faire apparaître un pic ; le volume et la période fixe le rendent visible.
-
-**Risque résiduel :** le volume ne voit pas les feux non déclarés ; classer un territoire peut le stigmatiser.
-
----
-
-## KPI 3.2 (secondaire) — Jours d'indice supérieur ou égal à N par mois
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | Le danger météo explique-t-il le pic de saisonnalité ? Prépare le KPI 3.1. Objectif 3. |
-| 2. Formule | Numérateur : nombre de jours où `niveau_j1` ≥ N dans le mois. Dénominateur : nombre de jours de saison dans le mois. Unité : %. |
-| 3. Paramètres | N = 2, 3 ou 4 ; territoire. |
-| 4. Périmètre, période, granularité, fréquence | 31, Occitanie (13 départements), France ; juin à octobre, 2024–2026 ; mensuel. |
-| 5. Source et champs | Archives de la Météo des forêts (data.gouv.fr, Météo-France) : `date`, `num_dep`, `niveau_j1`. Fiche : `docs/sources/fiche-Archives-meteo-des-forets.md`. |
-| 6. Lignes utilisables | Fichiers 2024 et 2026 vérifiés : 11 520 et 12 576 lignes, 96 départements. Fichier 2025 non ouvert. Part de `niveau_j1` renseigné : à mesurer. |
-| 7. Proxy et biais | `niveau_j1` est une prévision à J+1, pas le danger observé : surestimation ou sous-estimation possible du danger réel. Hors saison, pas de donnée : les mois de novembre à mai ne se comparent pas. |
-| 8. Décision éclairée | Si le nombre de jours doublait, le SDIS 31 mobiliserait le dispositif plus souvent : relever N si la charge dépasse le budget (à demander). |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer N de 3 à 2.
-
-- Ce qui change : le nombre de jours comptés augmente, donc la charge estimée.
-- Ce qui ne change pas : les archives, les départements et les dates.
-- Décision : choisir N selon le budget de mobilisation.
-
-**RACER :**
-
-- Relevant : explique le pic de saisonnalité.
-- Accepted : à confirmer avec le SDIS 31.
-- Credible : oui si N est fixé avant les résultats.
-- Easy : simple comptage.
-- Robust : dépend de N et de 2 à 3 saisons.
-
-**Garde-fous :**
-
-- Afficher le nombre de jours en valeur absolue.
-- Fixer N avant de voir les résultats.
-- Part des jours au-dessus de N sans feu, comme contrepoids.
-
-**Risque résiduel :** un jour sans feu n'est pas forcément une fausse alerte.
-
-**Rôle dans le jeu :** KPI secondaire (explique 3.1). Contexte, non piloté : la saison.
-
----
-
-# Objectif 4 — Moyens de prévention et de surveillance
-
-## KPI 4.1 (principal, proxy) — Part des départs de feu éloignés d'un point d'appui
-
-| Champ | Valeur |
-|---|---|
-| 1. Question et objectif | Quels secteurs prioritaires de Haute-Garonne sont mal couverts ? Objectif 4. |
-| 2. Formule | Numérateur : départs de feu à plus de X km du point d'appui le plus proche. Dénominateur : départs de feu de Haute-Garonne sur la période. Unité : %. |
-| 3. Paramètres | X = 5, 10 ou 15 km ; type de point d'appui (poste de secours, point de rencontre, caméra) ; période. |
-| 4. Périmètre, période, granularité, fréquence | Haute-Garonne ; 2020–2025 proposé ; commune ; annuel. |
-| 5. Source et champs | BDIFF : `Commune`, `Alerte`. Admin Express : centroïdes des communes. Points d'appui : **source non retenue à ce jour** (points de rencontre des secours, carroyage DFCI ou BD TOPO du défi) : fiche et décision au journal à créer. |
-| 6. Lignes utilisables | Non vérifiable : la source des points d'appui n'est pas dans l'inventaire et l'export BDIFF n'est pas ouvert. |
-| 7. Proxy et biais | Terme sans champ : « couverture réelle en moyens de surveillance ». Proxy : distance à un point d'appui connu. Biais : une distance courte ne prouve pas une couverture effective (personnel, délai) ; **surestimation de la couverture**. Distance à vol d'oiseau depuis le centroïde de la commune, non depuis le lieu du feu : imprécision. |
-| 8. Décision éclairée | Part élevée : installer ou déplacer des moyens vers ces secteurs. Part faible : maintenir le dispositif. |
-| 9. Propriétaire | À définir avec l'équipe. |
-
-**Test d'un paramètre :** passer X de 10 à 5 km.
-
-- Ce qui change : la part de feux « éloignés » augmente et la liste des secteurs prioritaires s'allonge.
-- Ce qui ne change pas : la source des feux et la définition d'un feu.
-- Décision : choisir X selon les moyens déployables.
-
-**RACER :**
-
-- Relevant : indirect (proxy).
-- Accepted : à valider avec le SDIS 31.
-- Credible : seulement si X et le type de point d'appui sont fixés.
-- Easy : dépend de la source à ajouter.
-- Robust : fragile (X modifiable).
-
-**Garde-fous :**
-
-- Contrepoids : part du territoire situé à plus de X km d'un point d'appui. Élargir X améliore le chiffre sans changer la réalité ; le contrepoids montre le zonage.
-- Volume : nombre de feux par secteur, avec seuil plancher avant de classer un secteur.
-- Règle fixée à l'avance : X choisi avant les résultats.
-
-**Risque résiduel :** la proximité ne mesure ni la rapidité d'intervention ni la compétence, et un secteur sans feu n'est pas forcément bien couvert.
-
----
-
-# Jeu d'indicateurs v0
-
-| Rôle | Indicateur |
-|---|---|
-| KPI principal (obj. 1) | 1.1 Nombre moyen annuel de départs de feu par commune |
-| KPI secondaire (obj. 1) | 1.2 Part de la surface forestière par commune |
-| KPI principal (obj. 2) | 2.1 Taux de départs de feu par niveau de danger |
-| KPI secondaire (obj. 2) | 2.2 Part des journées nécessitant une surveillance renforcée |
-| KPI principal (obj. 3) | 3.1 Indice de saisonnalité |
-| KPI secondaire (obj. 3) | 3.2 Jours d'indice ≥ N par mois |
-| KPI principal (obj. 4) | 4.1 Part des feux éloignés d'un point d'appui (proxy) |
-| Garde-fous | Volume de feux ; nombre de journées-départements ; part du territoire éloigné |
-| Contexte | La saison |
-| Écarté | Corrélation feux / température : l'indice la contient déjà ; aucune décision ne change |
-
-**Pré-mortem (à compléter en groupe) :** raisons plausibles d'échec : (1) BDIFF incomplète en Haute-Garonne, (2) source des points d'appui absente ou imprécise, (3) 2 à 3 saisons de météo, trop court.
-
-
-
-
-
-
-
-
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-
 # Objectifs SMART et fiches d'indicateurs — SDIS Occitanie
+
+Objectifs SMART de référence : `docs/analyse/objectifs.md`. Chaque fiche suit le modèle du cours : 9 champs, test d'un paramètre, RACER, garde-fous, risque résiduel et rôle dans le jeu d'indicateurs.
 
 ## Sommaire
 
@@ -347,26 +18,6 @@ Objectifs de référence : `docs/analyse/objectifs.md`. Chaque fiche suit le mod
 
 # Objectif 1 — Optimiser le ciblage territorial des actions de prévention et de surveillance
 
-## Objectif SMART
-
-Identifier et cartographier, d'ici le 11 décembre 2026,
-les 10 communes prioritaires de Haute-Garonne à partir
-des départs de feu enregistrés sur la période 2016–2025,
-avec pour cible de couvrir au moins 50 % des départs de feu
-historiques et 30 % de la surface forestière départementale,
-afin d'orienter les actions de prévention et de surveillance
-du SDIS 31.
-
-## Justification SMART
-
-| Critère | Justification |
-|---|---|
-| Spécifique | Optimiser le ciblage territorial des actions de prévention dans les 10 communes prioritaires de Haute-Garonne. |
-| Mesurable | Couvrir au moins 50 % des départs de feu et 30 % de la surface forestière départementale. |
-| Atteignable | Exploiter les données BDIFF, IGN BD Forêt V2 et Admin Express, sous réserve de leur disponibilité et de leur qualité. |
-| Réaliste | Orienter les moyens de prévention et de surveillance vers les communes prioritaires. |
-| Temporel | Période d'analyse : 2016–2025. Échéance : 11 décembre 2026. |
-
 ## KPI 1.1 (principal) — Taux de concentration des départs de feu dans les communes prioritaires
 
 | Champ | Valeur |
@@ -380,6 +31,34 @@ du SDIS 31.
 | 7. Proxy et biais | La concentration historique des départs de feu est utilisée comme indicateur de pertinence du ciblage futur. Biais : les communes historiquement exposées ne sont pas nécessairement celles qui seront les plus exposées à l'avenir. |
 | 8. Décision éclairée | Si le KPI atteint 50 %, maintenir le ciblage sous réserve de validation. Sinon, réexaminer la sélection des communes ou envisager un élargissement selon les moyens disponibles. |
 | 9. Propriétaire | Responsable de l'analyse territoriale, à valider avec l'équipe. |
+
+**Test d'un paramètre :** passer de 10 à 15 communes prioritaires.
+
+- Ce qui change : le taux de concentration des départs de feu augmente ou reste identique si les 10 communes initiales sont conservées. Le périmètre de surveillance et les besoins en ressources peuvent augmenter.
+- Ce qui ne change pas : la formule, les données historiques, la période d'analyse et la cible de 50 %.
+- Décision : déterminer si l'élargissement à 15 communes apporte un gain de couverture suffisant au regard des moyens supplémentaires nécessaires.
+
+**RACER :**
+
+- Relevant : mesure la pertinence du ciblage territorial des actions de prévention et de surveillance du SDIS 31.
+- Accepted : la cible de 50 % et le nombre de communes prioritaires doivent être validés avec le SDIS 31.
+- Credible : repose sur les données historiques de la BDIFF, sous réserve de leur complétude et de leur fiabilité.
+- Easy : nécessite un classement des communes, un comptage des départs de feu et un calcul de proportion.
+- Robust : la robustesse dépend de la période étudiée, de la qualité des données et de la stabilité du classement des communes.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de départs de feu dans les communes prioritaires et dans l'ensemble du département.
+- Fixer le nombre de communes prioritaires avant l'évaluation.
+- Séparer la période de sélection des communes de la période d'évaluation du KPI.
+- Interpréter le résultat conjointement avec le KPI 1.2.
+- Ne pas augmenter artificiellement le nombre de communes pour atteindre la cible sans tenir compte des ressources disponibles.
+
+**Risque résiduel :** les communes historiquement les plus exposées ne sont pas nécessairement celles qui présenteront le risque le plus élevé à l'avenir. Les départs de feu non déclarés peuvent également fausser le classement.
+
+**Rôle dans le jeu :** KPI principal de l'objectif 1. Évalue la performance du ciblage territorial. Le nombre de communes prioritaires constitue un paramètre pilotable, tandis que la répartition des départs de feu constitue un contexte non piloté.
+
+---
 
 ## KPI 1.2 (secondaire) — Taux de couverture des surfaces forestières par le ciblage territorial
 
@@ -395,31 +74,35 @@ du SDIS 31.
 | 8. Décision éclairée | Si le KPI est inférieur à 30 %, réexaminer le ciblage territorial en tenant compte des surfaces forestières exclues et des résultats du KPI 1.1. |
 | 9. Propriétaire | Responsable de l'analyse territoriale, à valider avec l'équipe. |
 
----
+**Test d'un paramètre :** passer de 10 à 15 communes prioritaires.
+
+- Ce qui change : la proportion de surface forestière incluse dans les communes prioritaires augmente ou reste identique si les communes initiales sont conservées.
+- Ce qui ne change pas : la formule, la surface forestière totale du département, les sources géographiques et la cible de 30 %.
+- Décision : déterminer si l'élargissement du ciblage permet d'intégrer davantage de surfaces forestières sans dépasser les moyens disponibles.
+
+**RACER :**
+
+- Relevant : complète le KPI 1.1 en évaluant la couverture du patrimoine forestier par le ciblage territorial.
+- Accepted : la cible de 30 % et la définition des surfaces forestières doivent être validées avec le SDIS 31.
+- Credible : repose sur les données géographiques de l'IGN BD Forêt V2 et d'Admin Express, sous réserve de leur actualité et de leur qualité.
+- Easy : nécessite une intersection spatiale et un calcul de proportion des surfaces forestières.
+- Robust : dépend du millésime des données géographiques, des types de végétation retenus et de la qualité des géométries.
+
+**Garde-fous :**
+
+- Afficher les surfaces forestières en hectares en complément du pourcentage.
+- Préciser le millésime des données géographiques utilisées.
+- Fixer les types de végétation inclus dans le calcul.
+- Utiliser la même liste de communes prioritaires que pour le KPI 1.1.
+- Ne pas assimiler une surface forestière incluse dans le ciblage à une surface effectivement surveillée.
+- Interpréter conjointement les KPI 1.1 et 1.2 afin de ne pas privilégier uniquement les communes les plus boisées.
+
+**Risque résiduel :** la couverture des surfaces forestières ne garantit pas une réduction du risque d'incendie. L'ancienneté des données géographiques peut entraîner une surestimation ou une sous-estimation de la couverture actuelle.
+
+**Rôle dans le jeu :** KPI secondaire de l'objectif 1. Complète le KPI 1.1 en évaluant la couverture forestière du ciblage. La sélection des communes est pilotable, tandis que la répartition des surfaces forestières constitue un contexte non piloté.
+
 
 # Objectif 2 — Optimiser le seuil de déclenchement de la surveillance météorologique
-
-## Objectif SMART
-
-Déterminer, d'ici le 11 décembre 2026, un seuil de
-déclenchement de la surveillance renforcée en Occitanie,
-à partir des données historiques de départs de feu et
-des niveaux de danger de la Météo des forêts sur la
-période 2024–2026, permettant de capter au moins 80 %
-des départs de feu tout en limitant la mobilisation
-prévisionnelle du dispositif à 40 % des journées-départements
-observées, afin d'optimiser l'utilisation des moyens
-de surveillance du SDIS.
-
-## Justification SMART
-
-| Critère | Justification |
-|---|---|
-| Spécifique | Déterminer un seuil météorologique de déclenchement de la surveillance renforcée. |
-| Mesurable | Capter au moins 80 % des départs de feu tout en limitant la mobilisation à 40 % des journées-départements observées. |
-| Atteignable | Croiser les données BDIFF et les archives de la Météo des forêts, sous réserve de leur complétude. |
-| Réaliste | Rechercher un équilibre entre la couverture du risque et la mobilisation des moyens disponibles. |
-| Temporel | Période d'analyse : 2024–2026. Échéance : 11 décembre 2026. |
 
 ## KPI 2.1 (principal) — Taux de captation des départs de feu par le seuil de surveillance retenu
 
@@ -435,6 +118,36 @@ de surveillance du SDIS.
 | 8. Décision éclairée | Si le KPI est inférieur à 80 %, envisager un abaissement du seuil N, sous réserve de respecter la contrainte de mobilisation définie par le KPI 2.2. |
 | 9. Propriétaire | Responsable de l'analyse météorologique, à valider avec l'équipe. |
 
+**Test d'un paramètre :** passer le seuil N de 3 (danger élevé) à 2 (danger modéré).
+
+- Ce qui change : la proportion des départs de feu captés par le seuil augmente ou reste identique. Le nombre de journées nécessitant une surveillance renforcée peut également augmenter.
+- Ce qui ne change pas : les données historiques, les départements étudiés, la formule et la cible de 80 %.
+- Décision : retenir le seuil permettant de capter au moins 80 % des départs de feu tout en respectant la contrainte de mobilisation définie par le KPI 2.2.
+
+**RACER :**
+
+- Relevant : mesure la capacité du seuil météorologique à cibler les journées associées aux départs de feu.
+- Accepted : le seuil de déclenchement et la cible de 80 % doivent être validés avec le SDIS 31.
+- Credible : repose sur le croisement des données BDIFF et des archives de la Météo des forêts, sous réserve d'un alignement correct des dates et des départements.
+- Easy : nécessite une jointure entre les deux sources, un filtrage par niveau de danger et un calcul de proportion.
+- Robust : dépend de la complétude des archives, du nombre de saisons disponibles et de la stabilité des résultats selon les années.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de départs de feu captés et non captés par le seuil.
+- Afficher la proportion des départs de feu exclus du calcul en raison de données météorologiques manquantes.
+- Aligner correctement la date de validité de la prévision J+1 avec la date du départ de feu.
+- Fixer les seuils candidats et la cible avant l'évaluation.
+- Évaluer le seuil retenu sur une période distincte de celle utilisée pour sa sélection, si les données le permettent.
+- Interpréter obligatoirement le résultat avec le KPI 2.2.
+- Ne pas abaisser artificiellement le seuil dans le seul but d'atteindre la cible de 80 %.
+
+**Risque résiduel :** le niveau de danger départemental ne représente pas nécessairement les conditions locales du départ de feu. Certains incendies peuvent également survenir lors de journées présentant un faible danger météorologique.
+
+**Rôle dans le jeu :** KPI principal de l'objectif 2. Mesure la performance du seuil de déclenchement de la surveillance. Le seuil N constitue un paramètre pilotable, tandis que les conditions météorologiques constituent un contexte non piloté.
+
+---
+
 ## KPI 2.2 (secondaire) — Taux de mobilisation prévisionnelle du dispositif de surveillance
 
 | Champ | Valeur |
@@ -449,34 +162,36 @@ de surveillance du SDIS.
 | 8. Décision éclairée | Si le KPI dépasse 40 %, envisager un relèvement du seuil ou une adaptation des moyens, sans compromettre la cible du KPI 2.1. Si aucun seuil ne satisfait les deux cibles, présenter les compromis possibles. |
 | 9. Propriétaire | Responsable de l'analyse météorologique, à valider avec l'équipe. |
 
+**Test d'un paramètre :** passer le seuil N de 3 (danger élevé) à 2 (danger modéré).
+
+- Ce qui change : la proportion des journées-départements nécessitant une surveillance renforcée augmente ou reste identique. La charge potentielle de mobilisation peut augmenter.
+- Ce qui ne change pas : les archives météorologiques, la période étudiée, les départements, la formule et la cible maximale de 40 %.
+- Décision : déterminer si l'augmentation de la charge prévisionnelle est acceptable au regard du gain de captation mesuré par le KPI 2.1.
+
+**RACER :**
+
+- Relevant : permet d'évaluer la charge potentielle de surveillance générée par le seuil météorologique retenu.
+- Accepted : la cible maximale de 40 % doit être validée avec le SDIS 31 selon ses capacités humaines, matérielles et budgétaires.
+- Credible : repose sur les archives officielles de la Météo des forêts, sous réserve de leur complétude.
+- Easy : nécessite un filtrage des journées-départements selon le seuil N et un calcul de proportion.
+- Robust : dépend du seuil retenu, de la disponibilité des archives et de la variabilité météorologique entre les saisons.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de journées-départements nécessitant une surveillance renforcée.
+- Distinguer les journées-départements des journées calendaires.
+- Utiliser le même seuil N et le même périmètre temporel que pour le KPI 2.1.
+- Ne pas assimiler une journée-département dépassant le seuil à une mobilisation réelle des effectifs.
+- Ne pas augmenter artificiellement le seuil pour réduire la charge au détriment de la captation des départs de feu.
+- Si aucun seuil ne permet d'atteindre simultanément les deux cibles, présenter les compromis possibles au SDIS 31.
+
+**Risque résiduel :** la charge prévisionnelle ne tient pas compte du nombre réel d'agents mobilisés, de la durée de surveillance, des coûts opérationnels et de la mutualisation des ressources entre territoires.
+
+**Rôle dans le jeu :** KPI secondaire et indicateur de contrepoids de l'objectif 2. Limite la charge de surveillance générée par le KPI 2.1. Le seuil N est pilotable, tandis que les conditions météorologiques constituent un contexte non piloté.
+
 ---
 
 # Objectif 3 — Optimiser la planification saisonnière des moyens de surveillance
-
-## Objectif SMART
-
-Élaborer, d'ici le 11 décembre 2026, un calendrier
-saisonnier de surveillance renforcée pour le SDIS 31,
-en identifiant les mois prioritaires à partir des départs
-de feu enregistrés entre 2020 et 2025 et des niveaux
-de danger météorologique observés dans les archives
-de juin à octobre sur la période 2024–2026.
-
-Ce calendrier devra viser une couverture d'au moins
-80 % des départs de feu historiques et 90 % des
-journées-départements à danger élevé, dans la limite
-d'une durée de mobilisation fixée à l'avance, en comparant
-la Haute-Garonne à l'Occitanie et à la France métropolitaine.
-
-## Justification SMART
-
-| Critère | Justification |
-|---|---|
-| Spécifique | Élaborer un calendrier saisonnier de mobilisation des moyens du SDIS 31. |
-| Mesurable | Couvrir au moins 80 % des départs de feu et 90 % des journées-départements à danger élevé. |
-| Atteignable | Exploiter les données historiques BDIFF et les archives de Météo-France, sous réserve de leur complétude. |
-| Réaliste | Concentrer les moyens de surveillance sur les périodes prioritaires, dans la limite des ressources disponibles. |
-| Temporel | Départs de feu : 2020–2025. Données météorologiques : juin à octobre 2024–2026. Échéance : 11 décembre 2026. |
 
 ## KPI 3.1 (principal) — Taux de couverture temporelle des départs de feu par les mois prioritaires
 
@@ -491,6 +206,35 @@ la Haute-Garonne à l'Occitanie et à la France métropolitaine.
 | 7. Proxy et biais | La date d'alerte est utilisée comme approximation de la date réelle du départ de feu. Les tendances historiques ne garantissent pas la répartition future des incendies. |
 | 8. Décision éclairée | Si le KPI est inférieur à 80 %, réexaminer les mois prioritaires ou proposer une extension de la période de surveillance selon les moyens disponibles. |
 | 9. Propriétaire | Responsable de l'analyse temporelle, à valider avec l'équipe. |
+**Test d'un paramètre :** passer de 3 à 4 mois prioritaires de surveillance.
+
+- Ce qui change : la proportion des départs de feu couverts par le calendrier augmente ou reste identique si les trois mois initiaux sont conservés. La durée de mobilisation et les besoins en ressources peuvent augmenter.
+- Ce qui ne change pas : les données historiques, la formule, les territoires étudiés et la cible de 80 %.
+- Décision : déterminer si l'ajout d'un mois de surveillance apporte un gain de couverture suffisant au regard des moyens supplémentaires nécessaires.
+
+**RACER :**
+
+- Relevant : mesure la pertinence du calendrier saisonnier de mobilisation des moyens du SDIS 31.
+- Accepted : la cible de 80 % et le nombre maximal de mois prioritaires doivent être validés avec le SDIS 31.
+- Credible : repose sur les dates historiques des départs de feu enregistrés dans la BDIFF, sous réserve de leur complétude.
+- Easy : nécessite une agrégation mensuelle des départs de feu et un calcul de proportion.
+- Robust : dépend du nombre d'années étudiées, du volume de départs de feu et de la stabilité des tendances saisonnières.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de départs de feu par mois.
+- Fixer le nombre maximal de mois prioritaires avant l'évaluation.
+- Séparer la période de sélection des mois de la période d'évaluation du calendrier.
+- Comparer les territoires sur des périodes identiques.
+- Définir un volume minimal de départs de feu avant d'interpréter les résultats.
+- Ne pas étendre artificiellement la période de surveillance pour atteindre la cible de 80 %.
+- Interpréter conjointement les KPI 3.1 et 3.2.
+
+**Risque résiduel :** les évolutions climatiques et les événements météorologiques exceptionnels peuvent modifier la saisonnalité des départs de feu. Le calendrier historique ne garantit donc pas une couverture équivalente lors des prochaines saisons.
+
+**Rôle dans le jeu :** KPI principal de l'objectif 3. Mesure la performance du calendrier saisonnier de surveillance. Le choix et le nombre de mois prioritaires sont pilotables, tandis que la saisonnalité des incendies constitue un contexte non piloté.
+
+---
 
 ## KPI 3.2 (secondaire) — Taux de couverture des journées à danger élevé par le calendrier de surveillance
 
@@ -506,33 +250,37 @@ la Haute-Garonne à l'Occitanie et à la France métropolitaine.
 | 8. Décision éclairée | Si le KPI est inférieur à 90 %, modifier les mois prioritaires ou envisager une extension de la surveillance, en tenant compte du KPI 3.1 et des moyens disponibles. |
 | 9. Propriétaire | Responsable de l'analyse temporelle, à valider avec l'équipe. |
 
+**Test d'un paramètre :** passer le seuil N de 3 (danger élevé) à 2 (danger modéré).
+
+- Ce qui change : le nombre de journées-départements considérées comme dangereuses augmente ou reste identique. Le numérateur et le dénominateur du KPI peuvent augmenter. Le taux de couverture peut augmenter, diminuer ou rester identique selon la répartition des nouvelles journées prises en compte.
+- Ce qui ne change pas : les archives météorologiques, les territoires étudiés, les mois prioritaires, la formule et la cible de 90 %.
+- Décision : vérifier si le calendrier de surveillance reste adapté lorsque la définition du niveau de danger est élargie, puis ajuster les mois prioritaires si nécessaire.
+
+**RACER :**
+
+- Relevant : évalue l'adéquation du calendrier saisonnier avec les périodes présentant un danger météorologique important.
+- Accepted : le seuil N, la cible de 90 % et le calendrier de surveillance doivent être validés avec le SDIS 31.
+- Credible : repose sur les archives officielles de la Météo des forêts, sous réserve de leur complétude et de la bonne interprétation des prévisions à J+1.
+- Easy : nécessite un filtrage par niveau de danger, une agrégation mensuelle et un calcul de proportion.
+- Robust : dépend du seuil N, du nombre de saisons disponibles et de la variabilité météorologique entre les années.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de journées-départements à danger élevé couvertes et non couvertes.
+- Fixer le seuil N avant l'évaluation.
+- Utiliser les mêmes mois prioritaires que pour le KPI 3.1.
+- Limiter l'interprétation aux périodes couvertes par les archives météorologiques.
+- Ne pas considérer les mois sans données météorologiques comme des mois sans danger.
+- Maintenir une durée de surveillance constante lors de la comparaison des calendriers.
+- Utiliser la part des journées à danger élevé sans départ de feu comme métrique complémentaire, sans les assimiler automatiquement à de fausses alertes.
+
+**Risque résiduel :** les prévisions météorologiques peuvent surestimer ou sous-estimer le danger réel. Un jour à danger élevé sans départ de feu n'est pas nécessairement une fausse alerte. Des événements exceptionnels peuvent également survenir en dehors des mois prioritaires.
+
+**Rôle dans le jeu :** KPI secondaire de l'objectif 3. Complète le KPI 3.1 en évaluant la couverture météorologique du calendrier de surveillance. Le choix des mois prioritaires est pilotable, tandis que la saison et les conditions météorologiques constituent un contexte non piloté.
+
 ---
 
 # Objectif 4 — Optimiser la couverture géographique des moyens de prévention et de surveillance
-
-## Objectif SMART
-
-Évaluer et cartographier, d'ici le 11 décembre 2026,
-la couverture géographique potentielle des points d'appui
-en Haute-Garonne, à partir des départs de feu enregistrés
-entre 2020 et 2025, avec pour cible de couvrir au moins
-90 % des départs de feu historiques dans un rayon de
-10 km autour des points d'appui, afin d'identifier les
-secteurs nécessitant un renforcement ou un redéploiement
-des moyens de prévention et de surveillance.
-
-La réalisation de cet objectif est conditionnée par
-l'obtention d'une source géographique fiable des points d'appui.
-
-## Justification SMART
-
-| Critère | Justification |
-|---|---|
-| Spécifique | Évaluer la couverture géographique potentielle des points d'appui en Haute-Garonne. |
-| Mesurable | Viser une couverture d'au moins 90 % des départs de feu historiques dans un rayon de 10 km. |
-| Atteignable | Conditionné par la disponibilité d'une source géographique fiable des points d'appui et des données de localisation des départs de feu. |
-| Réaliste | Orienter le renforcement ou le redéploiement territorial des moyens du SDIS 31. |
-| Temporel | Période d'analyse : 2020–2025. Échéance : 11 décembre 2026. |
 
 ## KPI 4.1 (principal, proxy) — Taux de couverture géographique des départs de feu par les points d'appui
 
@@ -547,6 +295,36 @@ l'obtention d'une source géographique fiable des points d'appui.
 | 7. Proxy et biais | La distance à vol d'oiseau représente une approximation de la couverture opérationnelle. En l'absence de coordonnées exactes, le centroïde communal est utilisé. La proximité géographique peut surestimer la couverture réelle, car elle ne prend pas en compte les délais, l'accessibilité, les effectifs et la disponibilité des moyens. |
 | 8. Décision éclairée | Si le KPI est inférieur à 90 %, identifier les secteurs éloignés des points d'appui et proposer des scénarios de renforcement ou de redéploiement. Si la cible est atteinte, maintenir le dispositif sous réserve d'une validation opérationnelle. |
 | 9. Propriétaire | Responsable de l'analyse de la couverture territoriale, à valider avec l'équipe. |
+
+**Test d'un paramètre :** passer la distance maximale X de 10 à 5 km.
+
+- Ce qui change : la proportion des départs de feu considérés comme géographiquement couverts diminue ou reste identique. Le nombre de secteurs potentiellement insuffisamment couverts augmente ou reste identique.
+- Ce qui ne change pas : les données historiques, la localisation des points d'appui, la formule, le territoire étudié et la cible de 90 %.
+- Décision : évaluer la sensibilité de la couverture géographique à la distance retenue et déterminer, avec le SDIS 31, le rayon de couverture pertinent au regard des contraintes opérationnelles.
+
+**RACER :**
+
+- Relevant : permet d'évaluer la couverture géographique potentielle des départs de feu et d'orienter le redéploiement des points d'appui.
+- Accepted : la cible de 90 %, la distance maximale de 10 km et la définition des points d'appui doivent être validées avec le SDIS 31.
+- Credible : conditionné par la disponibilité d'une source géographique fiable des points d'appui et par la précision de la localisation des départs de feu.
+- Easy : nécessite des données géographiques, un calcul de distance au point d'appui le plus proche et un calcul de proportion. La faisabilité n'est pas encore confirmée.
+- Robust : dépend de la distance maximale retenue, de la précision des coordonnées et de la méthode de calcul des distances.
+
+**Garde-fous :**
+
+- Afficher le nombre absolu de départs de feu couverts et non couverts.
+- Fixer la distance maximale X avant la comparaison des scénarios.
+- Utiliser une définition homogène des points d'appui.
+- Afficher la proportion des départs de feu disposant d'une localisation exploitable.
+- Préciser si les distances sont calculées depuis les coordonnées réelles ou depuis les centroïdes des communes.
+- Ne pas assimiler la distance à vol d'oiseau à une distance routière ou à un délai d'intervention.
+- Utiliser la part du territoire située au-delà de X km d'un point d'appui comme indicateur complémentaire.
+- Ne pas augmenter artificiellement le rayon de couverture pour atteindre la cible de 90 %.
+- Comparer les scénarios de redéploiement à distance X constante.
+
+**Risque résiduel :** la proximité géographique d'un point d'appui ne garantit ni la disponibilité des moyens, ni l'accessibilité du secteur, ni la rapidité d'intervention. L'utilisation des centroïdes communaux peut entraîner une surestimation ou une sous-estimation de la couverture géographique.
+
+**Rôle dans le jeu :** KPI principal de l'objectif 4 et indicateur proxy de la couverture opérationnelle. La localisation des points d'appui constitue un levier potentiellement pilotable par le SDIS 31, tandis que la répartition géographique des départs de feu constitue un contexte non piloté. La distance X est un paramètre d'évaluation et non un levier d'amélioration opérationnelle.
 
 ---
 
@@ -579,54 +357,32 @@ pour alimenter le calcul et l'interprétation des KPI :
 | Nombre de journées-départements de danger supérieur ou égal à N par mois | Identifier les périodes de danger élevé | 3.2 |
 | Distance entre les départs de feu et les points d'appui | Identifier les secteurs potentiellement insuffisamment couverts | 4.1 |
 
----
+# Jeu d'indicateurs 
 
-# Conditions de validation et garde-fous généraux
+| Rôle | Indicateur | Cible proposée |
+|---|---|---|
+| KPI principal (obj. 1) | 1.1 Taux de concentration des départs de feu dans les communes prioritaires | ≥ 50 % |
+| KPI secondaire (obj. 1) | 1.2 Taux de couverture des surfaces forestières par le ciblage territorial | ≥ 30 % |
+| KPI principal (obj. 2) | 2.1 Taux de captation des départs de feu par le seuil de surveillance retenu | ≥ 80 % |
+| KPI secondaire et contrepoids (obj. 2) | 2.2 Taux de mobilisation prévisionnelle du dispositif de surveillance | ≤ 40 % |
+| KPI principal (obj. 3) | 3.1 Taux de couverture temporelle des départs de feu par les mois prioritaires | ≥ 80 % |
+| KPI secondaire (obj. 3) | 3.2 Taux de couverture des journées à danger élevé par le calendrier de surveillance | ≥ 90 % |
+| KPI principal (obj. 4) | 4.1 Taux de couverture géographique des départs de feu par les points d'appui (proxy) | ≥ 90 % |
+| Garde-fous | Volume absolu de départs de feu ; nombre de journées-départements ; taux de complétude des données ; part du territoire éloigné des points d'appui ; nombre de communes et de mois prioritaires | — |
+| Contexte non piloté | Saisonnalité ; conditions météorologiques ; répartition géographique des départs de feu ; couverture forestière | — |
+| Leviers pilotables | Sélection des communes prioritaires ; seuil de surveillance N ; calendrier de mobilisation ; localisation des points d'appui | — |
+| Écarté | Corrélation feux / température : aucune décision opérationnelle supplémentaire n'a été identifiée par rapport aux indicateurs météorologiques retenus | — |
 
-- Les cibles chiffrées sont des hypothèses de travail et
-  ne constituent pas des normes officielles du SDIS.
+**Pré-mortem (à compléter en groupe) :** raisons plausibles d'échec :
 
-- Les cibles doivent être validées avec le SDIS 31 avant
-  l'évaluation définitive des performances.
+1. Données BDIFF incomplètes ou insuffisamment fiables en Haute-Garonne, entraînant des biais dans le ciblage territorial et temporel.
+2. Source géographique des points d'appui absente ou imprécise, empêchant le calcul fiable du KPI 4.1.
+3. Nombre insuffisant de saisons météorologiques disponibles (2 à 3 saisons), limitant la robustesse et la représentativité des KPI météorologiques.
+4. Cibles de performance irréalistes ou incompatibles avec les moyens humains, matériels et budgétaires du SDIS 31.
+5. Impossibilité d'atteindre simultanément les cibles de captation des départs de feu (≥ 80 %) et de mobilisation prévisionnelle (≤ 40 %).
+6. Biais de sélection lié à l'utilisation des mêmes données pour identifier les communes ou les mois prioritaires et évaluer leur performance.
+7. Mauvais alignement des dates des prévisions météorologiques à J+1 avec les dates des départs de feu.
+8. Confusion entre la couverture géographique potentielle des points d'appui et leur couverture opérationnelle réelle.
+9. Absence de validation des cibles, des seuils et des paramètres par le SDIS 31.
 
-- Les seuils, les périodes et les paramètres doivent être
-  fixés avant l'observation des résultats.
-
-- Les communes et les mois prioritaires doivent être
-  sélectionnés sur une période d'apprentissage et évalués
-  sur une période historique distincte.
-
-- Le nombre de communes prioritaires doit rester constant
-  lors de la comparaison des performances du KPI 1.1.
-
-- Les KPI 1.1 et 1.2 doivent être interprétés conjointement.
-
-- Les KPI 2.1 et 2.2 doivent être interprétés conjointement
-  afin de trouver un équilibre entre la captation des
-  départs de feu et la charge de surveillance.
-
-- Le nombre maximal de mois prioritaires doit être fixé
-  avant le calcul des KPI 3.1 et 3.2.
-
-- La date de référence des prévisions météorologiques
-  à J+1 doit être correctement alignée avec la date
-  des départs de feu.
-
-- La distance X du KPI 4.1 doit rester constante lors
-  de la comparaison des scénarios.
-
-- Un dénominateur nul doit produire une valeur non
-  calculable et non un taux de 0 %.
-
-- Les volumes absolus et les taux de complétude des
-  données doivent accompagner les KPI.
-
-- Les KPI mesurent la performance potentielle du ciblage
-  et de la planification, et non l'efficacité opérationnelle
-  réelle des interventions du SDIS.
-
-- La faisabilité du KPI 4.1 reste conditionnée par
-  l'identification d'une source fiable des points d'appui.
-
-- Les propriétaires des KPI doivent être validés avec
-  l'équipe projet.
+**Conditions de validation :** les cibles proposées constituent des hypothèses de travail et doivent être validées avec le SDIS 31. La faisabilité, la qualité des données et la robustesse des indicateurs doivent être vérifiées avant leur validation définitive.
