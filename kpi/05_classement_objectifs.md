@@ -1,45 +1,53 @@
 # Classement des objectifs
 
-Objectifs : `docs/analyse/objectifs.md`. Fiches des indicateurs : `02_fiches_indicateurs.md`. Chiffres de l'impact tirés des vues gold (`supabase/migrations/0007` et `0008`).
+Objectifs SMART : `docs/analyse/objectifs.md`. Fiches des indicateurs : `02_fiches_indicateurs.md`. Données d'évaluation de l'impact issues des vues gold (`supabase/migrations/0007` et `0008`).
 
 ## Étape 1 : élimination ou report selon la donnée disponible
 
 | Objectif | Question | Donnée | Verdict |
 |---|---|---|---|
-| 1. Zones les plus exposées | D1 | BDIFF, BD Forêt, communes : chargées | Retenu |
-| 2. Lien danger et départs de feu | D2 | BDIFF, Météo des forêts : chargées, croisement 2024-06-03 à 2025-12-31 | Retenu |
-| 3. Évolution spatio-temporelle | D3 | BDIFF, Météo : chargées ; **France entière non chargée** (Occitanie seulement) | Retenu, périmètre réduit à Haute-Garonne et Occitanie |
-| 4. Moyens de surveillance | A1, A3 (à confirmer) | Aucune source de points d'appui (décision 008) | **Reporté** |
+| 1. Optimiser le ciblage territorial des actions de prévention et de surveillance | D1 | BDIFF, BD Forêt, communes : chargées | Retenu |
+| 2. Optimiser le seuil de déclenchement de la surveillance météorologique | D2 | BDIFF, Météo des forêts : chargées, croisement du 2024-06-03 au 2025-12-31 | Retenu |
+| 3. Optimiser la planification saisonnière des moyens de surveillance | D3 | BDIFF, Météo des forêts : chargées pour l'Occitanie | Retenu, périmètre limité à la Haute-Garonne et à l'Occitanie |
+| 4. Optimiser la couverture géographique des moyens de prévention et de surveillance | A1, A3 (à confirmer) | Aucune source de points d'appui (décision 008) | **Reporté** |
 
 ## Étape 2 : matrice impact et coût
 
-Cotation : faible, moyen, élevé. Impact : effet sur la décision de la commande (seuil de déclenchement et zones d'appui). Coût : jours de travail restants, mesure et maintenance comprises. Aucune division de l'un par l'autre.
+Cotation : faible, moyen, élevé.
+
+Impact : contribution de l'objectif à la prise de décision concernant le ciblage territorial, le déclenchement de la surveillance renforcée, la planification saisonnière et la couverture géographique des moyens.
+
+Coût : jours de travail restants, mesure et maintenance comprises. Aucune division de l'un par l'autre.
 
 | Objectif | Impact | Coût | Risque | Dépendance | Statut du bénéfice |
 |---|---|---|---|---|---|
-| 2 | Élevé : répond directement à « à partir de quel niveau déclencher le dispositif renforcé ». Occitanie : 0,04 feu par jour-département au niveau 1, 0,35 au niveau 2, 0,80 au niveau 3 (KPI 2.1) | Faible : vues KPI 2.1 et 2.2 déjà en base | Moyen : fenêtre de moins de 2 ans, 8 jours seulement au niveau 4 | Aucune donnée manquante | Estimé (chiffres sourcés), bénéfice monétaire en hypothèse |
-| 3 | Moyen : indique les mois à renforcer (août : 23 % des feux en Occitanie, 34 % en Haute-Garonne, KPI 3.1) | Faible : vues KPI 3.1 et 3.2 déjà en base | Moyen : 2 saisons de météo seulement | Comparaison France non faisable | Estimé |
-| 1 | Moyen : classe les communes, mais au plus 3 feux par commune sur 10 ans (KPI 1.1), donc des rangs presque ex æquo | Faible : vues KPI 1.1 et 1.2 déjà en base | Élevé : classement peu robuste | Aucune | Hypothèse (la surveillance prioritaire n'est pas chiffrable) |
-| 4 | Élevé en théorie | Élevé : trouver et charger une source | Élevé | Source absente, partenaire externe | Hypothèse |
+| 2 | Élevé : déterminer un seuil permettant de capter au moins 80 % des départs de feu tout en limitant la mobilisation prévisionnelle à 40 % des journées-départements (KPI 2.1 et 2.2) | Faible : données et vues gold disponibles comme base de calcul | Moyen : période d'observation inférieure à 2 ans | Aucune donnée supplémentaire nécessaire identifiée | Estimé |
+| 3 | Moyen : définir un calendrier de surveillance couvrant au moins 80 % des départs de feu et 90 % des journées à danger élevé (KPI 3.1 et 3.2) | Faible : données et vues gold disponibles comme base de calcul | Moyen : 2 saisons météorologiques disponibles | Périmètre limité à la Haute-Garonne et à l'Occitanie | Estimé |
+| 1 | Moyen : identifier les 10 communes prioritaires visant à concentrer au moins 50 % des départs de feu et à couvrir au moins 30 % de la surface forestière départementale (KPI 1.1 et 1.2) | Faible : données et vues gold disponibles comme base de calcul | Élevé : faible nombre de départs de feu par commune | Aucune donnée supplémentaire nécessaire identifiée | Hypothèse |
+| 4 | Élevé : viser une couverture géographique d'au moins 90 % des départs de feu historiques dans un rayon de 10 km autour des points d'appui (KPI 4.1) | Élevé : identifier et intégrer une source géographique | Élevé : disponibilité et précision des données | Source absente, partenaire externe | Hypothèse |
 
 ## Étape 3 : classement
 
 | Rang | Objectif | Question | Motif |
 |---|---|---|---|
-| 1 | 2 | D2 | Impact le plus fort, coût faible, aucune dépendance. Dossier de ROI : `06_roi.md` |
-| 2 | 3 | D3 | Complète le rang 1 (quand renforcer), même coût faible |
-| 3 | 1 | D1 | Faisable mais classement fragile (écarts de 1 feu) |
-| Reporté | 4 | A1, A3 | Donnée absente |
+| 1 | 2 | D2 | Impact décisionnel élevé, coût estimé faible et données disponibles. Permet de déterminer un seuil de surveillance adapté. Dossier de ROI : `06_roi.md` |
+| 2 | 3 | D3 | Complète l'objectif 2 en déterminant les périodes prioritaires de surveillance, avec un coût estimé faible |
+| 3 | 1 | D1 | Permet d'orienter les actions de prévention et de surveillance vers les communes prioritaires |
+| Reporté | 4 | A1, A3 | Nécessite une source géographique fiable des points d'appui |
 
 ## Ce qu'on abandonne ou reporte
 
 | Objectif | Ce qu'on perd | Pourquoi | Ce que ça coûte |
 |---|---|---|---|
-| 4 (reporté) | Évaluer la couverture des moyens et proposer trois mesures de renforcement | Pas de source de points d'appui ; le proxy du carroyage DFCI ne discrimine rien (0 % de feux éloignés à 5, 10 et 15 km) | La recommandation dit où et quand surveiller, pas avec quels moyens. Journal : décision 008 |
-| 3 (périmètre réduit) | Comparaison avec la France | Seule l'Occitanie est chargée | Pas de lecture nationale. Journal : décision 010 |
-| 1 (rang 3) | Priorité de travail, pas abandon | Classement fragile | Zones prioritaires présentées avec la réserve « écarts non significatifs ». Journal : décision 009 |
+| 4 (reporté) | Évaluer la couverture géographique des points d'appui et proposer des mesures de renforcement | Absence de source fiable des points d'appui ; proxy du carroyage DFCI non discriminant | La recommandation précise où et quand renforcer la surveillance, mais pas la répartition des moyens. Journal : décision 008 |
+| 3 (périmètre réduit) | Comparaison avec la France métropolitaine | Seules les données d'Occitanie sont chargées | Analyse limitée à l'échelle départementale et régionale. Journal : décision 010 |
+| 1 (rang 3) | Priorité de réalisation, sans abandon de l'objectif | Faible volume de départs de feu par commune | Interprétation prudente du ciblage territorial. Journal : décision 009 |
 
 ## Réserves
 
-- Les bénéfices monétaires des objectifs 1 et 4 ne sont que des hypothèses : ils sont classés avec cette réserve.
-- L'impact de l'objectif 2 en Haute-Garonne repose sur peu de feux (4 feux en 240 jours-départements de saison sur la fenêtre commune) : la relation est solide en Occitanie, fragile en Haute-Garonne seule.
+- Les cibles de performance des KPI sont des hypothèses de travail à valider avec le SDIS 31.
+- Les bénéfices monétaires des objectifs 1 et 4 restent hypothétiques.
+- Les KPI principaux et secondaires doivent être interprétés conjointement pour chaque objectif.
+- Les résultats historiques permettent d'orienter les décisions de prévention et de surveillance.
+- Le KPI 4.1 mesure une couverture géographique potentielle et non une couverture opérationnelle réelle.
+- Le classement repose sur l'impact décisionnel, le coût estimé, la disponibilité des données et la robustesse des indicateurs.
