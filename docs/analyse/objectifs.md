@@ -2,7 +2,7 @@
 
 # Objectif 1 — Optimiser le ciblage territorial des actions de prévention et de surveillance
 ## Objectif SMART
-Identifier et cartographier, d'ici le 11 décembre 2026,
+Identifier et cartographier:
 les 10 communes prioritaires de Haute-Garonne à partir
 des départs de feu enregistrés sur la période 2016–2025,
 avec pour cible de couvrir au moins 50 % des départs de feu
@@ -12,8 +12,8 @@ du SDIS 31.
 
 # Objectif 2 — Optimiser le seuil de déclenchement de la surveillance météorologique
 ## Objectif SMART
-Déterminer, d'ici le 11 décembre 2026, un seuil de
-déclenchement de la surveillance renforcée en Occitanie,
+Déterminer:
+un seuil de déclenchement de la surveillance renforcée en Occitanie,
 à partir des données historiques de départs de feu et
 des niveaux de danger de la Météo des forêts sur la
 période 2024–2026, permettant de capter au moins 80 %
@@ -24,7 +24,8 @@ de surveillance du SDIS.
 
 # Objectif 3 — Optimiser la planification saisonnière des moyens de surveillance
 ## Objectif SMART
-Élaborer, d'ici le 11 décembre 2026, un calendrier
+Élaborer:
+un calendrier
 saisonnier de surveillance renforcée pour le SDIS 31,
 en identifiant les mois prioritaires à partir des départs
 de feu enregistrés entre 2020 et 2025 et des niveaux
@@ -38,7 +39,7 @@ la Haute-Garonne à l'Occitanie et à la France métropolitaine.
 
 # Objectif 4 — Optimiser la couverture géographique des moyens de prévention et de surveillance
 ## Objectif SMART
-Évaluer et cartographier, d'ici le 11 décembre 2026,
+Évaluer et cartographier:
 la couverture géographique potentielle des points d'appui
 en Haute-Garonne, à partir des départs de feu enregistrés
 entre 2020 et 2025, avec pour cible de couvrir au moins

@@ -13,7 +13,18 @@ Décision à éclairer :
 2) à partir de quel niveau de la Météo des forêts déclencher le dispositif renforcé. 
 
 Echéance : être prêt pour la saison 2027 
+
+
 ## 2. Les questions retenues
+
+| N° | Question | Décision qu'elle éclaire | Proposée par |
+|---|---|---|---|
+| Q1 | Comment hiérarchiser les communes de Haute-Garonne selon leur niveau d'exposition aux départs de feu ? | Déterminer les communes prioritaires pour concentrer les moyens de prévention et de surveillance | Dorra |
+| Q2 | Quel niveau de danger de la Météo des forêts permet de déclencher efficacement la surveillance renforcée en Occitanie ? | Définir le seuil de danger à partir duquel déclencher la surveillance renforcée | Ange |
+| Q3 | Comment adapter la planification saisonnière des moyens de surveillance à l'évolution du risque d'incendie ? | Déterminer les périodes prioritaires et adapter la mobilisation des moyens humains et matériels | Mouad |
+
+
+## 3. Toutes Les questions 
 
 | N° | Question | Décision qu'elle éclaire | Proposée par |
 |---|---|---|---|
@@ -28,12 +39,7 @@ Echéance : être prêt pour la saison 2027
 | M3 | Comment la fréquence mensuelle des départs de feu évolue-t-elle au cours de l'année ? | Effectifs et matériel par période | Mouad |
 
 
-Questions écartées, avec la raison et le renvoi au journal :
-
-- Q « fréquence des feux » (Ange, question d'origine) et Q « niveau de danger pour déclencher » (Dorra) : non retenues, car elles recoupent M3 et M1/A1. Voir décision 001 du journal.
-- Autres questions d'origine non retenues : voir décision 001 (9 questions retenues sur 12).
-
-## 3. Les sources retenues
+## 4. Les sources retenues
 
 | Source | Fiche | Localisation (URL, API, fichier) | Mode de récupération | Champs utiles | Questions servies |
 |---|---|---|---|---|---|
@@ -54,7 +60,8 @@ Sources écartées, avec la raison :
 - Corine Land Cover : occupation des sols qui double BD Forêt V2 pour D1 ; fiche présente mais non retenue en V0.
 - Sources du défi sans rapport direct avec les questions (BD TOPO, AROME / ARPEGE, etc.) : non retenues, car non nécessaires pour la V0. Les hypothèses les citent comme compléments possibles.
 
-## 4. Les sources de référence
+
+## 5. Les sources de référence
 
 | Donnée | Sources concernées | Source de référence | Pourquoi |
 |---|---|---|---|
@@ -64,7 +71,8 @@ Sources écartées, avec la raison :
 | Limites départementales et communales | Admin Express, Interventions SDIS, BDIFF | Admin Express | Référentiel officiel IGN, sert aux jointures |
 | Volume annuel de feux de végétation | Interventions SDIS, BDIFF | BDIFF (pour les feux de forêt), Interventions SDIS (pour les feux de végétation au sens large) | Définitions différentes : à ne pas additionner |
 
-## 5. Les manques
+
+## 6. Les manques
 
 Matrice complète : `docs/sources/matrice.md`
 
@@ -78,7 +86,7 @@ Matrice complète : `docs/sources/matrice.md`
 | D3 | Aucun manque bloquant | Collecter | Période courte (2024–2026) | Décision 007 |
 | M1 à M3 | Non confrontées aux sources | En attente de la matrice de Mouad | À définir | À saisir |
 
-## 6. Les incohérences repérées et les transformations nécessaires
+## 7. Les incohérences repérées et les transformations nécessaires
 
 | Sources | Nature (format de date, unité, recouvrement, clé) | Exemple tiré du fichier | Transformation nécessaire |
 |---|---|---|---|
@@ -93,7 +101,8 @@ Matrice complète : `docs/sources/matrice.md`
 | Météo des forêts / BDIFF | Recouvrement | Météo depuis juin 2024 ; BDIFF depuis 2006 | Croiser sur 2024 à 2026 seulement |
 | BDIFF / Admin Express | Clé commune | Code commune INSEE vs nom (à vérifier dans l'export) | Joindre sur le code INSEE ; recoder les fusions de communes |
 
-## 7. Conformité
+
+## 8. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
 |---|---|---|---|---|
@@ -106,7 +115,8 @@ Matrice complète : `docs/sources/matrice.md`
 
 Risque de ré-identification par croisement : faible, aucune donnée nominative. Une petite commune croisée avec la date, l'heure et la cause d'un feu pourrait toutefois désigner un événement précis ou une personne ; d'où le retrait de `Nature` et l'agrégation par mois ou par zone en restitution. À confirmer en groupe.
 
-## 8. Historisation
+
+## 9. Historisation
 
 | Source | Ce qui change dans le temps | Exemple | Ce que l'on garde |
 |---|---|---|---|
@@ -116,7 +126,8 @@ Risque de ré-identification par croisement : faible, aucune donnée nominative.
 | Admin Express | Mise à jour mensuelle, fusions de communes | Éditions depuis 2017 | L'édition utilisée, avec sa date |
 | BD Forêt V2 | Millésimes 2007 à 2018 | Millésime par département | Le millésime utilisé |
 
-## 9. Entrées attendues et qualité
+
+## 10. Entrées attendues et qualité
 
 Pour chaque source retenue, ce que vous exigez d'elle :
 
@@ -132,7 +143,7 @@ Pour chaque source retenue, ce que vous exigez d'elle :
 
 Profil de chaque source : taux de remplissage des champs requis, entités présentes comparées au référentiel, bornes des dates. Chaque chiffre vient du fichier de votre région. Fichier ou requête qui l'a produit : à produire (notebook ou requête DuckDB sur le Bronze). Chiffres déjà vérifiés : Météo des forêts 2024 du 3 juin au 30 septembre et 96 départements ; Interventions SDIS 2024 avec 99 lignes et 71 colonnes, Haute-Garonne à 403 feux de végétation. Le profil de la BDIFF reste à faire (export CSV non ouvert).
 
-Règles de qualité (trois au minimum, sur deux niveaux de complétude et une autre dimension) :
+Règles de qualité (trois au minimum, sur deux niveaux de complétude et une autre dimension):
 
 | N° | Source | Niveau ou dimension | Sélecteur | Prédicat | Seuil (et sa justification) | Décision (bloquer, alerter, tolérer) |
 |---|---|---|---|---|---|---|
@@ -147,7 +158,8 @@ Les seuils sont des propositions de la V0, à ajuster une fois les profils produ
 
 Ce que ces indicateurs de qualité ne permettent pas d'affirmer : qu'un feu non déclaré est absent des données (l'exhaustivité de la BDIFF avant 2020 hors aire méditerranéenne est mise en garde par l'éditeur), ni que les surfaces sont exactes (estimées ou mesurées), ni que les niveaux de danger correspondent au seuil réellement appliqué par le SDIS 31.
 
-## 10. Architecture
+
+## 11. Architecture
 
 Schéma dans `docs/architecture.md`
 
@@ -185,7 +197,8 @@ python pipeline/run_all.py
 
 Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent des fenêtres de dates fixes (croisement feux et météo du 2024-06-03 au 2025-12-31). Détail et options dans `pipeline/README.md`.
 
-## 11. Contraintes
+
+## 12. Contraintes
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
@@ -196,7 +209,8 @@ Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent
 | Données incomplètes | Règles R1 à R6 ; décisions collecter / approximer / renoncer au journal ; limites déclarées en section 14 |
 | Accès à une source limité ou interrompu | Dernière version en Bronze ; script de téléchargement relançable ; source de secours (EFFIS) possible |
 
-## 12. Planning de réalisation
+
+## 13. Planning de réalisation
 
 | Jalon | Couche | Responsable | Date | Preuve qu'il est atteint |
 |---|---|---|---|---|
@@ -210,11 +224,13 @@ Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent
 Exemple de preuve : une table qui se charge, un test qui passe, une table prête pour l'analyse.
 Ce qui est prévu pendant les trois semaines sans cours : à définir en groupe (ingestion et profils J1, J2 ; matrice de Mouad ; demande au SDIS 31 pour A1).
 
-## 13. Glossaire
+
+## 14. Glossaire
 
 Lien : `docs/Glossaire.md` · Nombre de termes : à compter · Termes encore « à vérifier » : feu de forêt, fausse alerte, date d'alerte, surface brûlée (divergences entre BDIFF, SDIS et EFFIS).
 
-## 14. Limites connues
+
+## 15. Limites connues
 
 Ce que cette spécification ne permettra pas de dire au commanditaire, et pourquoi :
 
