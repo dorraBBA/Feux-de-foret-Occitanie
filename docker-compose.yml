@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: entrepot
+    ports:
+      - "54322:5432"
+    volumes:
+      - ./pipeline/docker-init.sql:/docker-entrypoint-initdb.d/20-init.sql:ro
+      - entrepot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d entrepot"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  entrepot_data:

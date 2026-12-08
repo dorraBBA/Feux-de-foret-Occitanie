@@ -155,26 +155,45 @@ Schéma dans `docs/architecture.md`
 | Couche | Rôle | Contenu envisagé | Outil | Questions servies | Fréquence de mise à jour |
 |---|---|---|---|---|---|
 | Sources | Ce que vous recevez, tel quel | BDIFF, Météo des forêts, Interventions SDIS, Admin Express, BD Forêt V2, Pyronear, PDPFCI | data.gouv.fr, API, sites IGN | Toutes | Météo : quotidienne en saison ; BDIFF : annuelle ; SDIS : annuelle |
-| Données brutes (Bronze) | Conservées sans modification | Fichiers CSV, CSV.gz, Shapefile, réponses API, avec date de téléchargement | Python, fichiers hors Git | Toutes | À chaque téléchargement |
-| Données nettoyées (Silver) | Types, formats, doublons, valeurs manquantes traitées | Tables Parquet : séparateurs, encodage, `num_dep`, dates UTC vers date locale | DuckDB, Parquet (Pandas si besoin) | Toutes | À chaque nouveau Bronze |
-| Données consolidées | Sources croisées au même grain | Feux par commune et par jour joints aux niveaux de danger ; départements joints à Admin Express | DuckDB SQL | A2, D1, D2, D3, M1, M3 | À la demande |
-| Données prêtes pour l'analyse (Gold) | Ce que lisent les indicateurs | Feux par niveau de danger, par commune, par mois ; distribution des surfaces ; comparaison des départements | DuckDB, Parquet | A2, D1 à D3, M1, M3 | À la demande |
-| Restitution | Ce que lit le commanditaire | Tableaux de bord, cartes, synthèses | Power BI, Jupyter Notebook | Toutes | À chaque livraison |
+| Données brutes (Bronze) | Conservées sans modification | CSV, CSV.gz, Shapefile, réponses d'API : une ligne JSON par enregistrement (`bronze.raw_rows`) ou par appel (`bronze.api_calls`, avec URL et date) | Python (`pipeline/load_bronze.py`), PostgreSQL | Toutes | À chaque exécution de la pipeline |
+| Données nettoyées (Silver) | Types, formats, doublons, valeurs manquantes traitées | Tables `silver.*` : séparateurs, encodage, `num_dep`, dates UTC vers date, géométries PostGIS | SQL (fonctions `silver.refresh_*`) | Toutes | À chaque nouveau Bronze |
+| Données prêtes pour l'analyse (Gold) | Ce que lisent les indicateurs | Vues `gold.kpi_*` : feux par commune, par niveau de danger, saisonnalité, jours de surveillance renforcée | Vues SQL PostgreSQL / PostGIS | D1 à D3, M1, M3 | Calculées à la lecture |
+| Restitution | Ce que lit le commanditaire | Tableaux de bord, cartes, synthèses | Power BI (connecteur PostgreSQL) | Toutes | À chaque livraison |
 
-Hypothèses : 
+Hypothèses :
 
-- Architecture Bronze / Silver / Gold avec Python, DuckDB, Parquet et Power BI : choix du groupe, le cours ne pose aucune restriction (à saisir dans le journal).
-- dbt : facultatif, à décider plus tard ; commencer par des fichiers SQL versionnés dans Git.
-- Pandas ou Polars : un seul des deux ; Pandas suffit pour les volumes.
-- Power BI lit mal DuckDB et Parquet : export du Gold en CSV ou connecteur ODBC à tester.
+- Architecture Bronze / Silver / Gold sur **PostgreSQL + PostGIS**, orchestrée par Python, avec Power BI en restitution : choix du groupe (journal des décisions). Elle remplace l'hypothèse initiale DuckDB / Parquet.
+- Deux déploiements du même code : **Supabase** (entrepôt en ligne du groupe, utilisé par le tableau de bord) et **Docker** (reproduction par l'enseignante, sans compte).
+- Migrations SQL versionnées dans `supabase/migrations/`, appliquées dans l'ordre par la pipeline.
+- dbt : écarté, les vues SQL versionnées suffisent.
+
+### Reproduction par l'enseignante
+
+Prérequis : Docker Desktop, Python 3.10 ou plus, accès à Internet. Trois commandes à la racine du dépôt :
+
+```
+docker compose up -d --wait
+pip install -r pipeline/requirements.txt
+python pipeline/run_all.py
+```
+
+`pipeline/run_all.py` est le point d'entrée unique :
+
+1. applique les migrations non encore appliquées (suivi dans `public.schema_migrations`) ;
+2. ingère chaque source en Bronze, puis nettoie en Silver ; les exports BDIFF et un instantané de la BD Forêt V2 (agrégée par commune) sont versionnés dans `pipeline/raw/`, le carroyage DFCI est téléchargé automatiquement ;
+3. exécute les contrôles qualité (`pipeline/checks.py`) et échoue si l'un d'eux ne passe pas ;
+4. journalise chaque étape dans `bronze.pipeline_runs`.
+
+Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent des fenêtres de dates fixes (croisement feux et météo du 2024-06-03 au 2025-12-31). Détail et options dans `pipeline/README.md`.
 
 ## 11. Contraintes
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
-| Outils gratuits uniquement | Python, DuckDB, Parquet, Git/GitHub, Jupyter sont gratuits ; Power BI Desktop est gratuit (alternative : Metabase ou Streamlit) |
-| Conserver les données brutes | Couche Bronze en lecture seule, un fichier par date de téléchargement |
+| Outils gratuits uniquement | Python, PostgreSQL + PostGIS (Docker ou Supabase offre gratuite), Git/GitHub sont gratuits ; Power BI Desktop est gratuit |
+| Conserver les données brutes | Couche Bronze jamais modifiée ; chaque appel d'API conservé avec son URL et sa date |
 | Pouvoir retraiter sans rappeler les API | Les réponses sont stockées en Bronze ; Silver et Gold se reconstruisent depuis Bronze |
+| Reproductibilité par l'enseignante | `docker compose up` puis `python pipeline/run_all.py` : migrations, ingestion, contrôles, vues Gold à fenêtres de dates fixes |
 | Données incomplètes | Règles R1 à R6 ; décisions collecter / approximer / renoncer au journal ; limites déclarées en section 14 |
 | Accès à une source limité ou interrompu | Dernière version en Bronze ; script de téléchargement relançable ; source de secours (EFFIS) possible |
 

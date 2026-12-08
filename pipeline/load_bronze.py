@@ -26,9 +26,34 @@ HERE = Path(__file__).parent
 load_dotenv(HERE.parent / ".env")
 load_dotenv(HERE / ".env")
 
+# Base par défaut : le conteneur PostGIS de docker-compose.yml. DATABASE_URL (ou SUPABASE_DB_URL) la remplace.
+DEFAULT_DB_URL = "postgresql://postgres:postgres@localhost:54322/entrepot"
+
 
 def connect():
-    return psycopg.connect(os.environ["SUPABASE_DB_URL"], sslmode="require")
+    url = os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL") or DEFAULT_DB_URL
+    return psycopg.connect(url, sslmode="prefer")
+
+
+def ensure_dfci_files(path):
+    """Télécharge et extrait le carroyage DFCI si le shapefile est absent."""
+    full = (HERE.parent / path).resolve()
+    if full.exists():
+        return full
+    import py7zr
+
+    url = yaml.safe_load((HERE / "sources.yml").read_text(encoding="utf-8"))["carroyage_dfci"]["archive_url"]
+    target = HERE.parent / "data" / "dfci"
+    target.mkdir(parents=True, exist_ok=True)
+    archive = target / "carroyage.7z"
+    print(f"carroyage_dfci: téléchargement {url}")
+    resp = requests.get(url, timeout=300)
+    resp.raise_for_status()
+    archive.write_bytes(resp.content)
+    with py7zr.SevenZipFile(archive) as z:
+        z.extractall(target)
+    found = next(target.rglob("*.shp"))
+    return found
 
 
 def load_csv_gz(cur, source, url):
@@ -79,8 +104,9 @@ def load_zip_csv(cur, source, path):
 def load_shapefile(cur, source, path):
     import geopandas as gpd  # import local : dépendance lourde, utile pour cette source seulement
 
-    full = (HERE.parent / path).resolve()
+    full = ensure_dfci_files(path)
     region_file = HERE.parent / "data" / "occitanie.geojson"
+    region_file.parent.mkdir(exist_ok=True)
     if not region_file.exists():
         url = ("https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature"
                "&TYPENAMES=ADMINEXPRESS-COG.LATEST:region&OUTPUTFORMAT=application/json"
@@ -179,7 +205,21 @@ def load_bdforet(cur, source, dep):
     print(f"{source}: département {dep} -> {len(agg)} lignes agrégées")
 
 
+def load_snapshot(cur, source, path):
+    """Instantané CSV.gz versionné d'une source déjà agrégée (évite 40 min de WFS)."""
+    full = (HERE.parent / path).resolve()
+    with gzip.open(full, "rt", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    cur.execute("delete from bronze.raw_rows where source = %s", (source,))
+    cur.executemany(
+        "insert into bronze.raw_rows (source, source_file, row) values (%s, %s, %s)",
+        [(source, full.name, Jsonb(r)) for r in rows],
+    )
+    print(f"{source}: {full.name} -> {len(rows)} lignes")
+
+
 LOADERS = {
+    "snapshot": load_snapshot,
     "csv_gz": load_csv_gz,
     "csv_url": load_csv_url,
     "api_json": load_api_json,
@@ -188,6 +228,7 @@ LOADERS = {
     "wfs_foret": load_bdforet,
 }
 REFRESH = {
+    "bdforet_v2_wfs": "silver.refresh_foret_commune",
     "meteo_foret": "silver.refresh_meteo_foret",
     "communes_geo_api": "silver.refresh_commune",
     "bdiff": "silver.refresh_incendie",
@@ -197,16 +238,27 @@ REFRESH = {
 }
 
 
+def run_source(cur, name, cfg):
+    """Charge une source en bronze, rafraîchit silver, renvoie (lignes bronze, lignes silver)."""
+    for item in cfg.get("urls") or cfg["paths"]:
+        LOADERS[cfg["type"]](cur, name, item)
+    cur.execute("select count(*) from bronze.raw_rows where source = %s", (name,))
+    bronze = cur.fetchone()[0]
+    cur.execute(f"select {REFRESH[name]}()")
+    silver = cur.fetchone()[0]
+    print(f"{name}: silver mis à jour ({silver} lignes)")
+    return bronze, silver
+
+
 def main(selected):
     sources = yaml.safe_load((HERE / "sources.yml").read_text(encoding="utf-8"))
     with connect() as conn, conn.cursor() as cur:
         for name, cfg in sources.items():
             if selected and name not in selected:
                 continue
-            for item in cfg.get("urls") or cfg["paths"]:
-                LOADERS[cfg["type"]](cur, name, item)
-            cur.execute(f"select {REFRESH[name]}()")
-            print(f"{name}: silver mis à jour ({cur.fetchone()[0]} lignes)")
+            if cfg.get("optional") and name not in selected:
+                continue
+            run_source(cur, name, cfg)
         conn.commit()
 
 

@@ -30,7 +30,7 @@ sequenceDiagram
     participant G as Gold
     participant PB as Power BI
 
-    U->>P: python pipeline/load_bronze.py
+    U->>P: python pipeline/run_all.py
     P->>S: Télécharge le fichier ou appelle l'API
     S-->>P: Données brutes
     P->>B: Insère telles quelles (source, date, contenu)
@@ -49,10 +49,31 @@ sequenceDiagram
 - **Silver** corrige les formats une seule fois, au même endroit pour tout le monde.
 - **Gold** calcule les KPIs en SQL, donc Power BI n'a plus qu'à afficher.
 
-## Utilisation
+## Reproduire le résultat (une seule commande)
 
-1. Copier `.env.example` en `.env` et renseigner le mot de passe (le fichier est ignoré par Git).
-2. `pip install -r pipeline/requirements.txt`
-3. `python pipeline/load_bronze.py` (ou `python pipeline/load_bronze.py meteo_foret` pour une seule source).
+Prérequis : Docker, Python 3.10+ et accès à Internet. Aucun compte n'est nécessaire.
 
-Les sources sont listées dans `sources.yml`. Les migrations SQL sont dans `supabase/migrations/`.
+```powershell
+docker compose up -d --wait          # base PostgreSQL + PostGIS locale (port 54322)
+pip install -r pipeline/requirements.txt
+python pipeline/run_all.py           # migrations, ingestion, silver, gold, contrôles
+```
+
+`run_all.py` enchaîne :
+
+1. **Migrations** : applique `supabase/migrations/*.sql` non encore appliquées (suivi dans `public.schema_migrations`).
+2. **Ingestion** : télécharge chaque source en bronze (météo, SDIS, communes, BD Forêt par API ou WFS ; carroyage DFCI téléchargé et extrait automatiquement), lit les exports BDIFF versionnés dans `pipeline/raw/`, puis nettoie en silver.
+3. **Contrôles qualité** (`checks.py`) : volumes minimaux, doublons, valeurs hors bornes, cohérence des KPIs. Le script se termine en erreur si un contrôle échoue.
+4. **Journal** : chaque étape est tracée dans `bronze.pipeline_runs`.
+
+La commande peut être relancée sans doublon. Les vues gold utilisent des fenêtres de dates fixes (par exemple 2024-06-03 à 2025-12-31 pour le croisement feux et météo) : même si la Météo des forêts s'enrichit chaque jour, les KPIs restent identiques d'une exécution à l'autre.
+
+Options : `--only meteo_foret` ou `--skip bdiff`. La BD Forêt est chargée depuis un instantané versionné (`pipeline/raw/bdforet_v2_occitanie.csv.gz`, déjà agrégé par commune) ; pour la régénérer depuis le WFS de l'IGN (environ 40 minutes) : `python pipeline/run_all.py --only bdforet_v2_wfs`. Pour viser un autre serveur (par exemple Supabase), renseigner `DATABASE_URL` dans `pipeline/.env` ou en variable d'environnement.
+
+Pour consulter le résultat : `docker compose exec db psql -U postgres -d entrepot`, ou se connecter à `localhost:54322` (base `entrepot`, utilisateur et mot de passe `postgres`) depuis Power BI.
+
+## Utilisation avancée
+
+- Une seule source : `python pipeline/load_bronze.py meteo_foret`.
+- Les sources sont listées dans `sources.yml`. Les migrations SQL sont dans `supabase/migrations/`.
+- `.env.example` : modèle pour pointer vers Supabase (le fichier `.env` est ignoré par Git).
