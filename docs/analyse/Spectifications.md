@@ -27,7 +27,6 @@ Echéance : être prêt pour la saison 2027
 | M2 | Comment renforcer la surveillance à partir du niveau de danger ? | Organisation des patrouilles et de la détection | Mouad |
 | M3 | Comment la fréquence mensuelle des départs de feu évolue-t-elle au cours de l'année ? | Effectifs et matériel par période | Mouad |
 
-Les questions M1 à M3 sont retenues mais pas encore confrontées aux sources (matrice de Mouad en attente). M1 recoupe A1 et D2.
 
 Questions écartées, avec la raison et le renvoi au journal :
 
