@@ -94,3 +94,26 @@
 - **Raison :** 
 - **Ce que la décision coûte :** Premier jet d'une architecture
 - **Termes du glossaire touchés :** aucun
+
+## Décision 009 — [Objectif 1 classé au rang 3]
+
+- **Date :** 08-12-2026
+- **Auteurs :** Ange
+- **Question :** D1 — Dans quel ordre mener les objectifs ?
+- **Manque :** Au plus 3 feux par commune de Haute-Garonne sur 2016-2025 : les rangs du KPI 1.1 sont presque ex æquo.
+- **Décision :** Reporter (rang 3, après les objectifs 2 et 3).
+- **Raison :** Classement peu robuste, bénéfice non chiffrable.
+- **Ce que la décision coûte :** Les zones prioritaires sont présentées avec la réserve « écarts non significatifs ».
+- **Termes du glossaire touchés :** aucun
+
+
+## Décision 010 — [Objectif 3 : comparaison avec la France]
+
+- **Date :** 08-12-2026
+- **Auteurs :** Ange
+- **Question :** D3 — Comment se comporte la Météo des forêts en Haute-Garonne par rapport à l'Occitanie et au reste de la France ?
+- **Manque :** Seule l'Occitanie est chargée dans l'entrepôt.
+- **Décision :** Renoncer à la comparaison avec la France.
+- **Raison :** Chargement national non prioritaire, coût en volume (limite de 500 Mo).
+- **Ce que la décision coûte :** Pas de lecture nationale ; la comparaison se limite à la Haute-Garonne et à l'Occitanie.
+- **Termes du glossaire touchés :** aucun
