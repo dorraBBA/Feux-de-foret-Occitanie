@@ -1,0 +1,8 @@
+psycopg[binary]
+geopandas
+pyogrio
+requests
+PyYAML
+python-dotenv
+truststore
+py7zr

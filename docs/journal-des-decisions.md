@@ -94,3 +94,36 @@
 - **Raison :** 
 - **Ce que la décision coûte :** Premier jet d'une architecture
 - **Termes du glossaire touchés :** aucun
+
+
+## Décision 008 — [KPI 4.1 : abandon provisoire]
+
+- **Date :** 20-11-2026
+- **Auteurs :** Ange, Mouad
+- **Question :** Le KPI 4.1 (part des départs de feu éloignés d'un point d'appui) est-il calculable avec les données actuelles ?
+- **Manque :** Aucune source de points d'appui retenue. Le carroyage DFCI couvre tout le territoire (mailles de 2 km) : la distance au centre de maille le plus proche reste inférieure à 1,35 km pour les 76 feux de Haute-Garonne (2016-2025), soit 0 % de feux éloignés à 5, 10 et 15 km.
+- **Décision :** Abandonner le KPI 4.1 pour l'instant, après discussion avec Mouad, et laisser le temps de trouver les bonnes données (par exemple casernes ou centres de secours).
+- **Raison :** Le proxy carroyage DFCI ne discrimine rien et ne permet aucune conclusion.
+- **Ce que la décision coûte :** L'objectif 4 n'est pas couvert tant qu'une source de points d'appui n'est pas trouvée ; les vues `gold.kpi_4_1_*` (migration 0008) restent en base mais ne sont pas exploitées.
+## Décision 009 — [Objectif 1 classé au rang 3]
+
+- **Date :** 08-12-2026
+- **Auteurs :** Ange
+- **Question :** D1 — Dans quel ordre mener les objectifs ?
+- **Manque :** Au plus 3 feux par commune de Haute-Garonne sur 2016-2025 : les rangs du KPI 1.1 sont presque ex æquo.
+- **Décision :** Reporter (rang 3, après les objectifs 2 et 3).
+- **Raison :** Classement peu robuste, bénéfice non chiffrable.
+- **Ce que la décision coûte :** Les zones prioritaires sont présentées avec la réserve « écarts non significatifs ».
+- **Termes du glossaire touchés :** aucun
+
+
+## Décision 010 — [Objectif 3 : comparaison avec la France]
+
+- **Date :** 08-12-2026
+- **Auteurs :** Ange
+- **Question :** D3 — Comment se comporte la Météo des forêts en Haute-Garonne par rapport à l'Occitanie et au reste de la France ?
+- **Manque :** Seule l'Occitanie est chargée dans l'entrepôt.
+- **Décision :** Renoncer à la comparaison avec la France.
+- **Raison :** Chargement national non prioritaire, coût en volume (limite de 500 Mo).
+- **Ce que la décision coûte :** Pas de lecture nationale ; la comparaison se limite à la Haute-Garonne et à l'Occitanie.
+- **Termes du glossaire touchés :** aucun
