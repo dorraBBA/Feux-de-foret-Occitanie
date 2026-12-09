@@ -43,14 +43,18 @@ Echéance : être prêt pour la saison 2027
 
 | Source | Fiche | Localisation (URL, API, fichier) | Mode de récupération | Champs utiles | Questions servies |
 |---|---|---|---|---|---|
-| BDIFF | `fiche-BDIFF.md` | `bdiff.agriculture.gouv.fr/incendies` (export CSV en zip) ; jeu sur data.gouv.fr | Téléchargement manuel de l'export, puis dépôt en Bronze | `Alerte` (date et heure), `Département`, `Commune`, `Surface`, `Nature` (non vérifiés dans le CSV) | A2, A3 (partiel), D1, D2, M3 |
-| Météo des forêts, archives | `fiche-Archives-meteo-des-forets.md` | data.gouv.fr : `mdf_2024.csv.gz`, `mdf_2025.csv.gz`, `mdf_2026.csv.gz` | Téléchargement (script Python) | `date`, `num_dep`, `nom_dep`, `niveau_j1`, `niveau_j2` | A1 (partiel), D2, D3, M1 |
-| Météo des forêts, API | `fiche-météo_des_forêts.md` | API Météo des forêts (voir fiche) | Appel API quotidien, stockage des réponses (à confirmer) | niveaux de danger par département | D2, D3, M1 |
-| Interventions SDIS | `fiche-Interventions-SDIS.md` | data.gouv.fr : `interventionsAAAA.csv` (2008 à 2024) | Téléchargement (script Python) | `Numéro`, `Département`, `Année`, `Feux de végétations`, `Fausses alertes` | D1 (approximation), D2 (approximation), M3 (approximation) |
-| Admin Express | `fiche-Admin-Express.md` | IGN, data.gouv.fr (mise à jour mensuelle) | Téléchargement unique, versionné par édition | Codes et limites des communes, départements, régions | D1, D3 (jointures) |
-| BD Forêt V2 | `fiche-BD-Foret-V2.md` | IGN (Shapefile, millésimes 2007 à 2018) | Téléchargement unique | Formations végétales, surface forestière | A2 (rapporter les surfaces), D1 |
-| PDPFCI Haute-Garonne | `fiche-PDPFCI.md` | PDF de 102 pages (Haute-Garonne 2019–2029) | Lecture manuelle, extraction des critères | Mesures de prévention, zones à risque | A1, M2 (sous réserve de lecture) |
-| Pyronear | `fiche-Images_de_départs_de_feux-SDIS-2024.md` | Jeu d'images sur data.gouv.fr | Téléchargement des métadonnées | `date`, `camera`, `partner` | A3 (partiel) |
+| BDIFF | `fiche-BDIFF.md` | Exports CSV en zip présents dans `pipeline/raw/` : 2015–2024 et 2025 | Fichiers versionnés dans le dépôt, chargés en Bronze | Champs de l'export, dont `Alerte`, `Département`, `Commune`, `Surface` (profil à confirmer) | A2, A3 (partiel), D1, D2, M3 |
+| Météo des forêts, archives | `fiche-Archives-meteo-des-forets.md` | Archives annuelles 2024, 2025 et 2026, téléchargées depuis les URL définies dans `pipeline/sources.yml` | Téléchargement par la pipeline, à chaque exécution | `date`, `num_dep`, `nom_dep`, `niveau_j1`, `niveau_j2` | A1 (partiel), D2, D3, M1 |
+| Météo des forêts, API | `fiche-météo_des_forêts.md` | API Météo des forêts (voir fiche) | Source envisagée ; non appelée par la pipeline actuelle | Niveaux de danger par département | D2, D3, M1 |
+| Interventions SDIS | `fiche-Interventions-SDIS.md` | CSV data.gouv.fr, millésimes 2015 à 2024, listés dans `pipeline/sources.yml` | Téléchargement par la pipeline, à chaque exécution | `Numéro`, `Département`, `Année`, `Feux de végétations`, `Fausses alertes` | D1 (approximation), D2 (approximation), M3 (approximation) |
+| Communes (référentiel utilisé actuellement) | — | API `geo.api.gouv.fr`, pour les 13 départements d'Occitanie | Appels API ; centres et surfaces des communes sont chargés en Bronze | Nom, code, centre, surface | D1, D3 (jointures) |
+| Admin Express | `fiche-Admin-Express.md` | IGN, data.gouv.fr (mise à jour mensuelle) | Référentiel envisagé ; non chargé par la pipeline actuelle | Codes et limites des communes, départements, régions | D1, D3 (jointures) |
+| BD Forêt V2 | `fiche-BD-Foret-V2.md` | Instantané agrégé par commune dans `pipeline/raw/bdforet_v2_occitanie.csv.gz`, généré depuis le WFS IGN | Instantané chargé par défaut ; WFS optionnel (environ 40 minutes) | Surfaces par commune, formation végétale et essence | A2 (rapporter les surfaces), D1 |
+| Carroyage DFCI | — | Archive 7z data.gouv.fr ; URL dans `pipeline/sources.yml` | Téléchargement et extraction automatiques si le shapefile est absent | Mailles DFCI de 2 km | D1 |
+| PDPFCI Haute-Garonne | `fiche-PDPFCI.md` | PDF de 102 pages (Haute-Garonne 2019–2029) | Source documentaire envisagée ; non ingérée par la pipeline actuelle | Mesures de prévention, zones à risque | A1, M2 (sous réserve de lecture) |
+| Pyronear | `fiche-Images_de_départs_de_feux-SDIS-2024.md` | Jeu d'images sur data.gouv.fr | Source envisagée ; non ingérée par la pipeline actuelle | `date`, `camera`, `partner` | A3 (partiel) |
+
+Les sources indiquées comme envisagées ou non ingérées restent des pistes d'analyse : elles ne sont pas incluses dans l'exécution reproductible décrite ci-dessous.
 
 Sources écartées, avec la raison :
 
@@ -126,24 +130,27 @@ Risque de ré-identification par croisement : faible, aucune donnée nominative.
 | Admin Express | Mise à jour mensuelle, fusions de communes | Éditions depuis 2017 | L'édition utilisée, avec sa date |
 | BD Forêt V2 | Millésimes 2007 à 2018 | Millésime par département | Le millésime utilisé |
 
+État de la pipeline : les exports BDIFF et l'instantané BD Forêt sont versionnés dans le dépôt. Les archives météo et les CSV SDIS sont récupérés en ligne à chaque exécution ; les lignes Bronze portant le même nom de fichier sont remplacées, les versions précédentes ne sont donc pas historisées. Les réponses de l'API des communes sont conservées dans `bronze.api_calls` avec leur URL et une empreinte du contenu. Le carroyage DFCI est téléchargé localement s'il est absent.
+
 
 ## 10. Entrées attendues et qualité
 
-Pour chaque source retenue, ce que vous exigez d'elle :
+Exigences pour l'analyse et état des entrées réellement chargées :
 
 | Source | Champs requis | Champs pouvant être vides (raison) | Clé et grain | Référentiel attendu | Période attendue |
 |---|---|---|---|---|---|
-| BDIFF | `Alerte`, `Département`, `Commune`, `Surface` | `Surface` pour les données partielles ou non valides | Un incendie, identifiant à confirmer | Admin Express (code commune) | 2006 à N-1 (2020 à 2025 pour l'analyse) |
-| Météo des forêts (archives) | `date`, `num_dep`, `niveau_j1` | `niveau_j2` en fin de saison (à confirmer) | Un département par jour | Admin Express (96 départements) | 2024 à 2026, juin à octobre |
-| Interventions SDIS | `Numéro`, `Département`, `Année`, `Feux de végétations` | Aucun attendu | Un service d'incendie par année (99 lignes) | Admin Express (départements) | 2008 à 2024 |
-| Admin Express | Code et nom des communes, départements | Aucun | Une commune | — | Édition la plus récente |
-| BD Forêt V2 | Type de formation, géométrie | Essence | Un polygone | Admin Express | 2007 à 2018 |
-| Pyronear | `date`, `camera`, `partner` | `partner` (à vérifier) | Une image | — | 2024 |
-| PDPFCI | Document unique | — | Un document | — | 2019 à 2029 |
+| BDIFF | `Alerte`, `Département`, `Commune`, `Surface` | `Surface` pour les données partielles ou non valides | Un incendie, identifiant à confirmer | Code commune (référentiel à confirmer) | Exports chargés : 2015 à 2025 ; l'attendu 2006 à N-1 n'est pas couvert |
+| Météo des forêts (archives) | `date`, `num_dep`, `niveau_j1` | `niveau_j2` en fin de saison (à confirmer) | Un département par jour | 96 départements attendus dans la règle cible | Archives chargées : 2024 à 2026 ; croisement Gold limité au 2024-06-03–2025-12-31 |
+| Interventions SDIS | `Numéro`, `Département`, `Année`, `Feux de végétations` | Aucun attendu | Un service d'incendie par année | Départements | CSV chargés : 2015 à 2024 ; l'attendu 2008 à 2024 n'est pas couvert |
+| Communes (API geo.api.gouv.fr) | `nom`, `code`, `centre`, `surface` | Selon la réponse API | Une commune, pour 13 départements d'Occitanie | API geo.api.gouv.fr | Réponse récupérée à chaque exécution |
+| BD Forêt V2 | Code commune, formation, essence, surfaces agrégées | Essence | Une commune et une formation | Instantané versionné dans le dépôt | Instantané actuel ; régénération WFS optionnelle |
+| Carroyage DFCI | Géométrie et nom de maille | — | Une maille | Limite régionale récupérée via WFS si nécessaire | Archive téléchargée si absente |
+| Pyronear (hors pipeline) | `date`, `camera`, `partner` | `partner` (à vérifier) | Une image | — | 2024 |
+| PDPFCI (hors pipeline) | Document unique | — | Un document | — | 2019 à 2029 |
 
-Profil de chaque source : taux de remplissage des champs requis, entités présentes comparées au référentiel, bornes des dates. Chaque chiffre vient du fichier de votre région. Fichier ou requête qui l'a produit : à produire (notebook ou requête DuckDB sur le Bronze). Chiffres déjà vérifiés : Météo des forêts 2024 du 3 juin au 30 septembre et 96 départements ; Interventions SDIS 2024 avec 99 lignes et 71 colonnes, Haute-Garonne à 403 feux de végétation. Le profil de la BDIFF reste à faire (export CSV non ouvert).
+Profil cible de chaque source : taux de remplissage des champs requis, entités présentes comparées au référentiel et bornes des dates. Les chiffres déjà vérifiés sont des constats sur les fichiers étudiés, pas des contrôles exécutés automatiquement par la pipeline. Le profil de la BDIFF reste à produire.
 
-Règles de qualité (trois au minimum, sur deux niveaux de complétude et une autre dimension):
+Règles de qualité cibles (trois au minimum, sur deux niveaux de complétude et une autre dimension) :
 
 | N° | Source | Niveau ou dimension | Sélecteur | Prédicat | Seuil (et sa justification) | Décision (bloquer, alerter, tolérer) |
 |---|---|---|---|---|---|---|
@@ -154,7 +161,7 @@ Règles de qualité (trois au minimum, sur deux niveaux de complétude et une au
 | R5 | Interventions SDIS | Validité | Colonne `Feux de végétations` | Entier positif ou nul | 100 % | Bloquer |
 | R6 | Météo des forêts, BDIFF | Fraîcheur et période | Date | Dates dans l'intervalle attendu (2024 à 2026 pour la météo) | 100 % | Bloquer |
 
-Les seuils sont des propositions de la V0, à ajuster une fois les profils produits.
+Les seuils R1 à R6 sont des propositions de la V0 ; ils ne sont pas tous implémentés dans `pipeline/checks.py`. Les contrôles actuellement exécutés portent sur des volumes minimaux (météo ≥ 30 000 lignes, 13 départements et ≥ 4 400 communes, incendies ≥ 30 000, carroyage ≥ 18 000, interventions SDIS ≥ 900, forêt ≥ 4 000 communes, Gold : 4 niveaux de danger, 20 lignes de saisonnalité et ≥ 580 communes de Haute-Garonne), des doublons, les valeurs renseignées de niveau météo hors intervalle 1–4, les dates d'alerte vides, les taux hors 0–100 % et la croissance du taux de feux selon le danger. Un contrôle en échec fait échouer la pipeline. Ces tests ne remplacent pas R1–R6 : en particulier, les taux de complétude de 99 %, 95 % et 98 %, la présence de 96 départements chaque jour et la validité SDIS à 100 % ne sont pas vérifiés par le code actuel.
 
 Ce que ces indicateurs de qualité ne permettent pas d'affirmer : qu'un feu non déclaré est absent des données (l'exhaustivité de la BDIFF avant 2020 hors aire méditerranéenne est mise en garde par l'éditeur), ni que les surfaces sont exactes (estimées ou mesurées), ni que les niveaux de danger correspondent au seuil réellement appliqué par le SDIS 31.
 
@@ -165,8 +172,8 @@ Schéma dans `docs/architecture.md`
 
 | Couche | Rôle | Contenu envisagé | Outil | Questions servies | Fréquence de mise à jour |
 |---|---|---|---|---|---|
-| Sources | Ce que vous recevez, tel quel | BDIFF, Météo des forêts, Interventions SDIS, Admin Express, BD Forêt V2, Pyronear, PDPFCI | data.gouv.fr, API, sites IGN | Toutes | Météo : quotidienne en saison ; BDIFF : annuelle ; SDIS : annuelle |
-| Données brutes (Bronze) | Conservées sans modification | CSV, CSV.gz, Shapefile, réponses d'API : une ligne JSON par enregistrement (`bronze.raw_rows`) ou par appel (`bronze.api_calls`, avec URL et date) | Python (`pipeline/load_bronze.py`), PostgreSQL | Toutes | À chaque exécution de la pipeline |
+| Sources | Ce que vous recevez, tel quel | Sources chargées : BDIFF, archives Météo des forêts, interventions SDIS, communes via geo.api.gouv.fr, instantané BD Forêt V2, carroyage DFCI. Admin Express, Pyronear et PDPFCI ne sont pas chargés par la pipeline actuelle. | Fichiers versionnés, URLs data.gouv.fr/Météo-France, API geo.api.gouv.fr, WFS IGN optionnel | Indicateurs disponibles dans le code | Téléchargements à chaque exécution pour les sources en ligne |
+| Données brutes (Bronze) | Contenu source chargé sans transformation ; les versions de fichiers homonymes ne sont pas toutes conservées | Fichiers : une ligne JSON par enregistrement (`bronze.raw_rows`) ; réponses API : une ligne par contenu distinct (`bronze.api_calls`, avec URL et date) | Python (`pipeline/load_bronze.py`), PostgreSQL | Sources configurées | À chaque exécution de la pipeline |
 | Données nettoyées (Silver) | Types, formats, doublons, valeurs manquantes traitées | Tables `silver.*` : séparateurs, encodage, `num_dep`, dates UTC vers date, géométries PostGIS | SQL (fonctions `silver.refresh_*`) | Toutes | À chaque nouveau Bronze |
 | Données prêtes pour l'analyse (Gold) | Ce que lisent les indicateurs | Vues `gold.kpi_*` : feux par commune, par niveau de danger, saisonnalité, jours de surveillance renforcée | Vues SQL PostgreSQL / PostGIS | D1 à D3, M1, M3 | Calculées à la lecture |
 | Restitution | Ce que lit le commanditaire | Tableaux de bord, cartes, synthèses | Power BI (connecteur PostgreSQL) | Toutes | À chaque livraison |
@@ -180,22 +187,25 @@ Hypothèses :
 
 ### Reproduction par l'enseignante
 
-Prérequis : Docker Desktop, Python 3.10 ou plus, accès à Internet. Trois commandes à la racine du dépôt :
+Prérequis : Docker Desktop avec Docker Compose, Python 3.10 ou plus, accès à Internet et port local 54322 disponible. Sous Windows PowerShell, depuis la racine du dépôt (le lanceur `py` doit désigner un Python 3.10 ou plus) :
 
-```
+```powershell
 docker compose up -d --wait
-pip install -r pipeline/requirements.txt
-python pipeline/run_all.py
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r pipeline\requirements.txt
+.\.venv\Scripts\python.exe pipeline\run_all.py
 ```
+
+Les dépendances de `pipeline/requirements.txt` ne sont pas épinglées ; cette procédure relance le pipeline, mais ne garantit pas à elle seule une reproduction bit à bit de l'environnement Python.
 
 `pipeline/run_all.py` est le point d'entrée unique :
 
 1. applique les migrations non encore appliquées (suivi dans `public.schema_migrations`) ;
-2. ingère chaque source en Bronze, puis nettoie en Silver ; les exports BDIFF et un instantané de la BD Forêt V2 (agrégée par commune) sont versionnés dans `pipeline/raw/`, le carroyage DFCI est téléchargé automatiquement ;
+2. ingère les sources configurées en Bronze, puis nettoie en Silver ; les exports BDIFF et l'instantané agrégé de la BD Forêt V2 sont versionnés dans `pipeline/raw/`, les archives météo et les CSV SDIS sont téléchargés en ligne, les communes viennent de geo.api.gouv.fr et le carroyage DFCI est téléchargé s'il est absent. La source WFS BD Forêt est optionnelle et n'est pas chargée par défaut ;
 3. exécute les contrôles qualité (`pipeline/checks.py`) et échoue si l'un d'eux ne passe pas ;
 4. journalise chaque étape dans `bronze.pipeline_runs`.
 
-Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent des fenêtres de dates fixes (croisement feux et météo du 2024-06-03 au 2025-12-31). Détail et options dans `pipeline/README.md`.
+Les vues Gold du croisement feux/météo utilisent une fenêtre fixe du 2024-06-03 au 2025-12-31. Cela stabilise la période analysée, mais ne garantit pas des résultats identiques si les sources en ligne changent : leurs versions précédentes ne sont pas toutes archivées. Pour une reproduction stricte, il faudra figer les fichiers téléchargés (ou leurs empreintes et versions) et épingler les dépendances. Détail et options dans `pipeline/README.md`.
 
 
 ## 12. Contraintes
@@ -203,9 +213,9 @@ Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
 | Outils gratuits uniquement | Python, PostgreSQL + PostGIS (Docker ou Supabase offre gratuite), Git/GitHub sont gratuits ; Power BI Desktop est gratuit |
-| Conserver les données brutes | Couche Bronze jamais modifiée ; chaque appel d'API conservé avec son URL et sa date |
-| Pouvoir retraiter sans rappeler les API | Les réponses sont stockées en Bronze ; Silver et Gold se reconstruisent depuis Bronze |
-| Reproductibilité par l'enseignante | `docker compose up` puis `python pipeline/run_all.py` : migrations, ingestion, contrôles, vues Gold à fenêtres de dates fixes |
+| Conserver les données brutes | Les données chargées sont conservées en Bronze, mais les nouvelles versions de CSV homonymes remplacent les précédentes ; les réponses API distinctes sont conservées avec URL et date |
+| Pouvoir retraiter sans rappeler les API | Silver et Gold se reconstruisent depuis les données présentes en Bronze ; toutefois, les CSV récupérés en ligne remplacent les lignes de même nom et leurs anciennes versions ne sont pas conservées |
+| Reproductibilité par l'enseignante | Voir les commandes PowerShell de la section 11 : Docker Compose, environnement Python, migrations, ingestion et contrôles ; les vues Gold utilisent des fenêtres de dates fixes |
 | Données incomplètes | Règles R1 à R6 ; décisions collecter / approximer / renoncer au journal ; limites déclarées en section 14 |
 | Accès à une source limité ou interrompu | Dernière version en Bronze ; script de téléchargement relançable ; source de secours (EFFIS) possible |
 
@@ -216,7 +226,7 @@ Le résultat est identique d'une exécution à l'autre : les vues Gold utilisent
 |---|---|---|---|---|
 | J1 Ingestion des sources en Bronze | Données brutes | à définir | à définir | Fichiers présents avec date de téléchargement |
 | J2 Ouverture de l'export BDIFF et profil | Données brutes | Ange | à définir | Rapport de profil (colonnes, taux de remplissage, bornes) |
-| J3 Tables Silver (Météo des forêts, SDIS, BDIFF) | Données nettoyées | à définir | à définir | Tables Parquet qui se chargent, règles R1 à R6 qui passent |
+| J3 Tables Silver (Météo des forêts, SDIS, BDIFF) | Données nettoyées | à définir | à définir | Tables PostgreSQL chargées et règles R1 à R6 vérifiées |
 | J4 Jointures (Admin Express, feux et niveaux de danger) | Données consolidées | à définir | à définir | Table feux × niveau de danger |
 | J5 Tables Gold (D1 à D3, A2) | Prêtes pour l'analyse | à définir | à définir | Tables d'indicateurs prêtes |
 | J6 Restitution | Restitution | à définir | à définir | Tableau de bord ou notebook |
