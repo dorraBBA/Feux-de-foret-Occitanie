@@ -12,6 +12,9 @@ Les impacts restent potentiels : les données historiques et les scénarios ne p
 
 | Impact / effort | Effort faible | Effort élevé |
 |---|---|---|
-| **Impact élevé** | Comparer plusieurs scénarios de calendrier saisonnier<br>Construire un calendrier prévisionnel des périodes prioritaires<br>Prévoir une surveillance adaptable en dehors des mois prioritaires | Comparer plusieurs scénarios de sélection des communes prioritaires<br>Intégrer la couverture forestière dans le choix des communes prioritaires<br>Comparer les seuils météorologiques 2, 3 et 4<br>Croiser le niveau de danger météorologique avec l'exposition territoriale<br>Mettre en place un tableau de suivi des niveaux de danger<br>Vérifier l'adéquation du calendrier avec les journées de danger élevé |
-| **Impact faible ou encore incertain** | Proposer une grille d'aide à la décision selon le niveau de danger | Produire une cartographie des communes et secteurs à examiner en priorité<br>Actualiser périodiquement le classement territorial |
+| **Impact élevé** | -Comparer plusieurs scénarios de calendrier saisonnier<br>Construire un calendrier prévisionnel des périodes prioritaires<br> -Prévoir une surveillance adaptable en dehors des mois prioritaires |- Comparer plusieurs scénarios de sélection des communes prioritaires<br> -Intégrer la couverture forestière dans le choix des communes prioritaires<br> -Comparer les seuils météorologiques <br> -Croiser le niveau de danger météorologique avec l'exposition territoriale<br> - Mettre en place un tableau de suivi des niveaux de danger<br> - Vérifier l'adéquation du calendrier avec les journées de danger élevé |
+| **Impact faible ou encore incertain** | - Proposer une grille d'aide à la décision selon le niveau de danger | - Produire une cartographie des communes et secteurs à examiner en priorité<br> - Actualiser périodiquement le classement territorial |
 
+Recommandation retenue : Mettre en place un tableau de suivi des niveaux de danger
+
+Détail : relier chaque niveau météo aux heures-agents, véhicules, coûts réels et interventions du SDIS 31, puis comparer en simulation les seuils avant toute décision opérationnelle.
