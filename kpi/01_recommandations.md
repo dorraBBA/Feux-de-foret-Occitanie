@@ -1,67 +1,113 @@
-
 # Recommandations opérationnelles — SDIS Occitanie
 
-Ces recommandations sont élaborées à partir des trois objectifs SMART et des KPI définis dans `docs/analyse/objectifs.md`.
-
-Elles visent à proposer des actions concrètes, réalistes et réalisables par le SDIS 31, en s'appuyant sur les données disponibles : BDIFF, IGN BD Forêt V2, IGN Admin Express et les archives de la Météo des forêts.
-
-L'objectif est de transformer les résultats de l'analyse des données en propositions d'aide à la décision pour améliorer le ciblage territorial, le déclenchement de la surveillance et la planification saisonnière des moyens.
+Ces recommandations sont élaborées à partir des trois objectifs et des KPIs.
+Elles s'appuient sur les données disponibles dans Supabase et sur les sources du projet : BDIFF, IGN BD Forêt V2, IGN Admin Express et archives de la Météo des forêts.
+L'objectif est de transformer les résultats de l'analyse en propositions d'aide à la décision pour le SDIS 31, en distinguant les résultats démontrés par les données, les scénarios à tester et les décisions qui nécessitent une validation opérationnelle.
 
 ---
 
-# Objectif 1 — Optimiser le ciblage territorial des actions de prévention et de surveillance
+## Objectif 1 — Optimiser le ciblage territorial des actions de prévention et de surveillance
 
-**Résultat recherché :** identifier les communes les plus exposées aux départs de feu et concentrer les actions de prévention et de surveillance sur les territoires prioritaires.
+**Résultat recherché :** identifier les communes de Haute-Garonne présentant une exposition historique importante aux départs de feu et proposer un ciblage territorial adapté.
+
+**Constat issu des données :**
+
+Sur la période 2016–2025, la table BDIFF contient 76 départs de feu en Haute-Garonne. Les 10 communes les plus concernées représentent environ 29 % des départs de feu recensés et 6,72 % de la surface forestière départementale.
+
+Ces résultats sont inférieurs aux cibles SMART de 50 % des départs de feu et de 30 % des surfaces forestières. Le classement comporte également plusieurs communes à égalité, ce qui invite à ne pas considérer le classement des 10 premières communes comme définitif.
 
 | N° | Recommandation opérationnelle | Mise en œuvre concrète | KPI associés | Résultat attendu |
 |---|---|---|---|---|
-| R1.1 | Établir un classement annuel des communes selon leur exposition aux départs de feu. | Exploiter les données BDIFF sur la période 2016–2025 pour calculer le nombre de départs de feu par commune. Classer les communes par ordre décroissant et identifier les 10 premières. | KPI 1.1 | Identifier les communes concentrant le plus grand nombre de départs de feu historiques. |
-| R1.2 | Créer une carte des zones prioritaires de surveillance. | Croiser les communes prioritaires avec les surfaces forestières de la BD Forêt V2 et les limites communales d'Admin Express. Produire une carte SIG des zones à surveiller. | KPI 1.1 et 1.2 | Visualiser les territoires cumulant une forte exposition historique et une importante couverture forestière. |
-| R1.3 | Mettre en place des patrouilles ciblées dans les communes prioritaires. | Proposer des circuits de patrouille sur les secteurs forestiers et les zones identifiées comme prioritaires. Adapter leur fréquence selon le niveau de risque et les moyens disponibles. | KPI 1.1 et 1.2 | Concentrer les moyens humains sur les secteurs présentant les enjeux les plus importants. |
-| R1.4 | Actualiser chaque année la liste des communes prioritaires. | Comparer les nouveaux départs de feu avec les tendances historiques. Réviser le classement et vérifier si les communes prioritaires restent pertinentes. | KPI 1.1 et 1.2 | Éviter de conserver un ciblage territorial devenu obsolète. |
+| R1.1 | Comparer plusieurs scénarios de sélection des communes prioritaires. | Classer les communes selon leur nombre de départs de feu sur 2016–2025. Comparer les scénarios de ciblage à 10, 15 et 20 communes. Calculer pour chacun la proportion de départs de feu couverts. | KPI 1.1 | Identifier le nombre de communes permettant d'obtenir la meilleure couverture historique sans élargir inutilement le périmètre de surveillance. |
+| R1.2 | Intégrer la couverture forestière dans le choix des communes prioritaires. | Croiser les résultats BDIFF avec les surfaces forestières par commune issues de la BD Forêt V2. Calculer la part de la surface forestière départementale incluse dans chaque scénario de ciblage. | KPI 1.1 et 1.2 | Éviter de sélectionner uniquement les communes ayant enregistré le plus de départs de feu, sans tenir compte des enjeux forestiers. |
+| R1.3 | Produire une cartographie des communes et secteurs à examiner en priorité. | Utiliser les limites communales d'Admin Express pour représenter les départs de feu historiques, les communes sélectionnées et les surfaces forestières. Faire ressortir les communes cumulant une fréquence historique importante et une couverture forestière significative. | KPI 1.1 et 1.2 | Fournir au SDIS une représentation territoriale facilitant l'identification des secteurs à examiner pour les actions de prévention et de surveillance. |
+| R1.4 | Actualiser périodiquement le classement territorial. | Ajouter les nouveaux départs de feu disponibles, recalculer les indicateurs et comparer les classements d'une période à l'autre. Vérifier si les communes prioritaires restent pertinentes. | KPI 1.1 et 1.2 | Éviter de conserver un ciblage fondé uniquement sur des tendances historiques devenues moins représentatives. |
+
+**Précaution opérationnelle :** le classement historique des communes ne suffit pas à définir des circuits de patrouille. La localisation précise des départs de feu, l'accessibilité des secteurs, les moyens disponibles et l'expertise du SDIS doivent être pris en compte avant de proposer des itinéraires ou des fréquences de patrouille.
 
 ---
 
-# Objectif 2 — Optimiser le seuil de déclenchement de la surveillance météorologique
+## Objectif 2 — Optimiser le seuil de déclenchement de la surveillance météorologique
 
-**Résultat recherché :** déterminer à partir de quel niveau de danger météorologique le SDIS doit envisager de renforcer sa surveillance, sans mobiliser inutilement ses ressources.
+**Résultat recherché :** identifier un seuil de danger météorologique permettant de repérer une part importante des départs de feu, tout en limitant la charge prévisionnelle de surveillance.
+
+**Constat issu des données :**
+
+Le croisement réalisé entre BDIFF et les archives de la Météo des forêts pour 2024–2025 permet d'associer 559 départs de feu sur 885 à une donnée météorologique exploitable.
+
+Parmi les départs de feu associés à une donnée météo :
+- Le seuil J+1 supérieur ou égal à 2 en capte environ 85,87 %.
+- Le seuil J+1 supérieur ou égal à 3 en capte environ 36,49 %.
+- Le seuil J+1 égal à 4 en capte environ 1,43 %.
+
+Le seuil J+1 supérieur ou égal à 2 concerne environ 33,78 % des journées-départements météorologiques étudiées.
+
+Le seuil 2 constitue donc un candidat intéressant au regard des cibles des KPI 2.1 et 2.2. Il ne peut toutefois pas être considéré comme définitivement validé, car une partie des départs de feu ne dispose pas de correspondance météorologique exploitable.
 
 | N° | Recommandation opérationnelle | Mise en œuvre concrète | KPI associés | Résultat attendu |
 |---|---|---|---|---|
-| R2.1 | Définir plusieurs scénarios de déclenchement selon le niveau de danger. | Tester les seuils 2, 3 et 4 de la Météo des forêts sur les archives 2024–2026. Calculer pour chaque seuil le nombre de départs de feu captés et le nombre de journées-départements concernées. | KPI 2.1 et 2.2 | Identifier le seuil offrant le meilleur compromis entre captation des départs de feu et charge de surveillance. |
-| R2.2 | Mettre en place une grille de décision météorologique. | Proposer une grille opérationnelle : niveau modéré = vigilance et préparation ; niveau élevé = renforcement ciblé ; niveau très élevé = dispositif renforcé selon les moyens disponibles. Faire valider les modalités par le SDIS. | KPI 2.1 et 2.2 | Faciliter la prise de décision et harmoniser les réactions face aux différents niveaux de danger. |
-| R2.3 | Croiser le niveau météorologique avec les zones historiquement exposées. | Lorsque le niveau de danger dépasse le seuil retenu, identifier les communes prioritaires de l'objectif 1 afin de concentrer les patrouilles sur les territoires concernés. | KPI 1.1, 2.1 et 2.2 | Éviter de mobiliser les mêmes moyens partout et privilégier les zones cumulant plusieurs facteurs de risque. |
-| R2.4 | Mettre en place un suivi quotidien du niveau de danger. | Exploiter les données de la Météo des forêts pour produire un tableau de suivi indiquant le niveau de danger par département et les journées dépassant le seuil retenu. | KPI 2.1 et 2.2 | Disposer d'une information synthétique pour anticiper les besoins de surveillance. |
+| R2.1 | Comparer les seuils météorologiques 2, 3 et 4. | Pour chaque seuil, calculer le taux de captation des départs de feu disposant d'une donnée météorologique exploitable et la proportion des journées-départements dépassant ce seuil. Comparer les résultats sur un périmètre temporel identique. | KPI 2.1 et 2.2 | Identifier le seuil offrant le meilleur compromis entre captation des départs de feu et charge prévisionnelle de surveillance. |
+| R2.2 | Proposer une grille d'aide à la décision selon le niveau de danger. | Construire une grille distinguant les niveaux de vigilance, de préparation et de surveillance renforcée. Associer à chaque niveau des propositions d'actions à faire valider par le SDIS 31. | KPI 2.1 et 2.2 | Faciliter l'interprétation des niveaux météorologiques et harmoniser la préparation des dispositifs de surveillance. |
+| R2.3 | Croiser le niveau de danger météorologique avec l'exposition territoriale. | Associer les niveaux de danger aux communes identifiées comme prioritaires dans l'objectif 1. Étudier les situations où un niveau de danger élevé concerne des territoires présentant une exposition historique importante. | KPI 1.1, 2.1 et 2.2 | Proposer un ciblage territorial plus précis lorsque plusieurs facteurs de risque sont réunis. |
+| R2.4 | Mettre en place un tableau de suivi des niveaux de danger. | Exploiter les archives disponibles pour construire un historique des niveaux de danger par département et par jour. Prévoir une alimentation par les données météorologiques actualisées si le tableau doit être utilisé en suivi opérationnel quotidien. | KPI 2.1 et 2.2 | Donner au SDIS une vision synthétique des périodes de danger et faciliter le suivi des seuils retenus. |
+
+**Précautions opérationnelles :**
+- Les 326 départs de feu sans correspondance météorologique exploitable dans le croisement doivent être analysés. Ils ne doivent pas être considérés comme des départs de feu survenus lors de journées sans danger.
+- Le niveau J+1 est une prévision et non une mesure du danger réellement observé au lieu du départ de feu.
+- Le taux de mobilisation du KPI 2.2 représente une charge prévisionnelle en journées-départements, et non le nombre réel d'agents mobilisés.
+- Si aucun seuil ne respecte simultanément les deux cibles SMART, il faut présenter les compromis possibles plutôt que forcer le choix d'un seuil.
+
+**Décision proposée :** étudier en priorité le seuil J+1 supérieur ou égal à 2, puis le comparer aux seuils 3 et 4 avant toute proposition de validation au SDIS 31.
 
 ---
 
-# Objectif 3 — Optimiser la planification saisonnière des moyens de surveillance
+## Objectif 3 — Optimiser la planification saisonnière des moyens de surveillance
 
-**Résultat recherché :** identifier les mois les plus sensibles et adapter le calendrier de surveillance à la saisonnalité des départs de feu et du danger météorologique.
+**Résultat recherché :** identifier les périodes de l'année concentrant les départs de feu et adapter le calendrier prévisionnel de surveillance à la saisonnalité des incendies et du danger météorologique.
+
+**Constat issu des données :**
+
+L'analyse BDIFF sur la période 2020–2025, pour les 13 départements d'Occitanie, recense 3 555 départs de feu.
+
+Les résultats montrent que :
+- Juin, juillet et août concentrent environ 52,74 % des départs de feu.
+- Les six mois les plus contributeurs en concentrent environ 76,20 %.
+- Les sept mois les plus contributeurs en concentrent environ 82,50 %.
+
+Ainsi, un calendrier limité à trois ou quatre mois ne permet pas d'atteindre la cible de 80 % dans le scénario étudié. Un calendrier de sept mois dépasse cette cible, mais il reste à vérifier si cette durée et la répartition de ces mois sont compatibles avec les contraintes opérationnelles.
 
 | N° | Recommandation opérationnelle | Mise en œuvre concrète | KPI associés | Résultat attendu |
 |---|---|---|---|---|
-| R3.1 | Identifier les mois concentrant le plus de départs de feu. | Analyser les données BDIFF de 2020–2025 et calculer le nombre et la proportion de départs de feu par mois. Identifier les 3 ou 4 mois les plus sensibles. | KPI 3.1 | Définir une période prioritaire de surveillance à partir des données historiques. |
-| R3.2 | Construire un calendrier saisonnier de surveillance. | Élaborer un calendrier annuel indiquant les mois prioritaires, les périodes de préparation et les périodes de vigilance renforcée. | KPI 3.1 | Mieux anticiper les périodes nécessitant davantage de moyens. |
-| R3.3 | Adapter le calendrier en fonction du danger météorologique. | Croiser les mois prioritaires avec les archives de la Météo des forêts. Vérifier si les mois retenus couvrent également les journées de danger élevé. | KPI 3.1 et 3.2 | Éviter de planifier la surveillance uniquement à partir des départs de feu historiques. |
-| R3.4 | Prévoir une actualisation du calendrier en fonction des conditions météorologiques. | Maintenir une surveillance adaptable en dehors des mois prioritaires lorsqu'un niveau de danger élevé est annoncé. | KPI 3.1 et 3.2 | Éviter les périodes de vulnérabilité non couvertes par un calendrier fixe. |
+| R3.1 | Comparer plusieurs scénarios de calendrier saisonnier. | Analyser le nombre et la proportion de départs de feu par mois sur 2020–2025. Comparer des calendriers de 3, 4, 6 et 7 mois prioritaires. Calculer le taux de couverture des départs de feu pour chaque scénario. | KPI 3.1 | Identifier la durée de surveillance permettant de couvrir une part importante des départs de feu historiques. |
+| R3.2 | Construire un calendrier prévisionnel des périodes prioritaires. | Représenter les mois retenus dans un calendrier annuel en distinguant les périodes de préparation, les périodes prioritaires et les périodes de vigilance complémentaire. | KPI 3.1 | Faciliter l'anticipation des périodes sensibles et la préparation des moyens de surveillance. |
+| R3.3 | Vérifier l'adéquation du calendrier avec les journées de danger élevé. | Croiser les mois prioritaires retenus avec les archives de la Météo des forêts. Utiliser le seuil de danger supérieur ou égal à 3 pour calculer la proportion des journées-départements à danger élevé couvertes par le calendrier. | KPI 3.1 et 3.2 | Vérifier que le calendrier couvre non seulement les mois où les départs de feu sont fréquents, mais également les périodes présentant un danger météorologique élevé. |
+| R3.4 | Prévoir une surveillance adaptable en dehors des mois prioritaires. | Proposer un dispositif de vigilance complémentaire lorsque les prévisions météorologiques indiquent un danger élevé en dehors du calendrier prioritaire. Les modalités de déclenchement doivent être définies et validées par le SDIS. | KPI 3.1 et 3.2 | Éviter qu'un calendrier saisonnier fixe laisse sans vigilance des périodes présentant un danger météorologique important. |
+
+**Précautions opérationnelles :**
+- Les mois prioritaires doivent être identiques pour le calcul des KPI 3.1 et 3.2.
+- Le seuil de danger élevé doit être fixé avant l'évaluation du calendrier.
+- Le KPI 3.2 doit être calculé uniquement sur les périodes couvertes par les archives météorologiques disponibles.
+- Les mois sans données météorologiques ne doivent pas être considérés comme des mois sans danger.
+- Une journée à danger élevé sans départ de feu ne constitue pas automatiquement une fausse alerte.
+
+**Décision proposée :** comparer les calendriers de 3, 4, 6 et 7 mois, puis retenir un scénario qui respecte au mieux la cible de couverture temporelle tout en restant compatible avec les capacités du SDIS 31.
 
 ---
 
-# Synthèse des recommandations prioritaires
+## Synthèse des recommandations prioritaires
 
 | Objectif | Action prioritaire | Livrable concret | Impact attendu |
 |---|---|---|---|
-| 1 | Identifier et cartographier les 10 communes prioritaires. | Carte interactive des communes et des surfaces forestières prioritaires. | Améliorer le ciblage géographique des actions de prévention et de surveillance. |
-| 2 | Définir un seuil de déclenchement de la surveillance à partir des niveaux météorologiques. | Matrice de décision croisant danger météorologique et exposition territoriale. | Trouver un compromis entre couverture des départs de feu et mobilisation des moyens. |
-| 3 | Construire un calendrier saisonnier adapté aux départs de feu et au danger météorologique. | Calendrier annuel des périodes prioritaires de surveillance. | Améliorer l'anticipation et la répartition des moyens au cours de l'année. |
+| 1 — Ciblage territorial | Comparer les scénarios de sélection de 10, 15 et 20 communes. | Classement des communes et carte des communes prioritaires intégrant les surfaces forestières. | Améliorer le ciblage géographique des actions de prévention et de surveillance. |
+| 2 — Seuil météorologique | Comparer les seuils 2, 3 et 4 et étudier en priorité le seuil 2. | Tableau comparatif des taux de captation et de mobilisation prévisionnelle, accompagné d'une grille d'aide à la décision. | Identifier un compromis entre couverture des départs de feu et charge prévisionnelle de surveillance. |
+| 3 — Planification saisonnière | Comparer les calendriers de 3, 4, 6 et 7 mois et vérifier leur couverture des journées à danger élevé. | Calendrier saisonnier comparatif intégrant les départs de feu historiques et les niveaux de danger météorologique. | Améliorer l'anticipation et la répartition saisonnière des moyens de surveillance. |
 
 ---
 
-# Contribution des recommandations aux objectifs
+## Contribution des recommandations aux objectifs SMART
 
-| Objectif | Cible SMART | Contribution des recommandations |
+| Objectif | Cible | Contribution des recommandations |
 |---|---|---|
-| 1 | Couvrir au moins 50 % des départs de feu historiques avec les 10 communes prioritaires et au moins 30 % des surfaces forestières départementales. | Le classement des communes et la cartographie permettent d'identifier les territoires à privilégier pour atteindre les deux cibles. |
-| 2 | Capter au moins 80 % des départs de feu tout en limitant à 40 % la proportion de journées-départements nécessitant une surveillance renforcée. | Les tests des seuils météorologiques permettent de rechercher le meilleur compromis entre captation et charge prévisionnelle. |
-| 3 | Couvrir au moins 80 % des départs de feu avec les mois prioritaires et au moins 90 % des journées-départements à danger élevé. | L'analyse de la saisonnalité et le croisement avec les données météorologiques permettent de construire un calendrier adapté. |
+| 1 | Les 10 communes prioritaires doivent concentrer au moins 50 % des départs de feu historiques et représenter au moins 30 % des surfaces forestières départementales. | La comparaison de plusieurs scénarios de ciblage permet de vérifier si ces deux cibles sont atteignables avec 10 communes ou si un élargissement est nécessaire. Les résultats actuels montrent que les 10 premières communes ne suffisent pas à atteindre les cibles. |
+| 2 | Capter au moins 80 % des départs de feu disposant d'une donnée météorologique exploitable, tout en limitant à 40 % la proportion de journées-départements dépassant le seuil retenu. | La comparaison des seuils météorologiques permet d'identifier le meilleur compromis. Le seuil 2 constitue un candidat prometteur sur l'échantillon exploitable, mais nécessite une vérification de la complétude des données et de sa stabilité. |
+| 3 | Couvrir au moins 80 % des départs de feu avec les mois prioritaires et au moins 90 % des journées-départements à danger élevé. | La comparaison de plusieurs calendriers permet d'identifier les mois à retenir et de vérifier leur adéquation avec les périodes de danger météorologique. Le scénario de sept mois dépasse 80 % de couverture historique des départs de feu dans l'analyse réalisée. |
