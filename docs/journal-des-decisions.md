@@ -127,3 +127,15 @@
 - **Raison :** Chargement national non prioritaire, coût en volume (limite de 500 Mo).
 - **Ce que la décision coûte :** Pas de lecture nationale ; la comparaison se limite à la Haute-Garonne et à l'Occitanie.
 - **Termes du glossaire touchés :** aucun
+
+
+## Décision 011 — [R2.4 : tableau de suivi des niveaux de danger]
+
+- **Date :** 09-12-2026
+- **Auteurs :** Ange, Mouad, Dorra
+- **Question :** Quelle recommandation retenir pour répondre aux besoins du SDIS 31 et permettre un chiffrage opérationnel ?
+- **Manque :** Les coûts réels des mobilisations et le seuil actuellement appliqué ne sont pas confirmés; les données météo locales couvrent peu d'événements.
+- **Décision :** Retenir la mise en place d'un tableau de suivi des niveaux de danger, reliant les niveaux météo aux heures-agents, véhicules, coûts réels et interventions, puis comparant les seuils en simulation avant toute décision opérationnelle.
+- **Raison :** Cette recommandation répond au besoin du SDIS 31 de mieux suivre et planifier la surveillance, et rend les mobilisations mesurables afin de construire un ROI prévisionnel à partir de données réelles.
+- **Ce que la décision coûte :** Estimation combinée de R2.1 et R2.4 : 2 419–4 100 € de mise en place, puis 738–1 230 € par an. Les hypothèses de mobilisation et de coûts devront être validées par le SDIS 31 avant de présenter un ROI financier comme démontré.
+- **Termes du glossaire touchés :** niveau de danger, heures-agents, jours-départements, ROI.
