@@ -1,9 +1,4 @@
-# Recommandations opérationnelles — SDIS Occitanie
-
-Ces recommandations sont élaborées à partir des trois objectifs et des KPIs.
-Elles s'appuient sur les données disponibles dans Supabase et sur les sources du projet : BDIFF, IGN BD Forêt V2, IGN Admin Express et archives de la Météo des forêts.
-L'objectif est de transformer les résultats de l'analyse en propositions d'aide à la décision pour le SDIS 31, en distinguant les résultats démontrés par les données, les scénarios à tester et les décisions qui nécessitent une validation opérationnelle.
----
+# Recommandations opérationnelles 
 
 ## Objectif 1 — Optimiser le ciblage territorial des actions de prévention et de surveillance
 
