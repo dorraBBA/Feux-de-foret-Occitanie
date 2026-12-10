@@ -1,4 +1,4 @@
-# Objectifs SMART et fiches d'indicateurs — SDIS Occitanie
+# Objectifs et fiches d'indicateurs — SDIS Occitanie
 
 Objectifs SMART de référence : `docs/analyse/objectifs.md`. Chaque fiche suit le modèle du cours : 9 champs, test d'un paramètre, RACER, garde-fous, risque résiduel et rôle dans le jeu d'indicateurs.
 
