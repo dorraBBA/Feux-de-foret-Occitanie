@@ -235,7 +235,7 @@ Dernière mise à jour : 2026-12-08
 
 ## Journée-département
 
-**Définition :** Une ligne de la Météo des forêts : un département un jour donné. C'est le dénominateur des taux des KPI 2.1 et 2.2.
+**Définition :** Une observation correspondant à un couple (date, département) dans la Météo des forêts. C'est le dénominateur des taux des KPI 2.1 et 2.2.
 
 **Sources et colonnes :** `gold.jour_departement` (`date_jour`, `code_dep`).
 
@@ -245,7 +245,9 @@ Dernière mise à jour : 2026-12-08
 
 **Unité ou granularité :** Département et jour
 
-**Exemple :** 240 journées-départements pour la Haute-Garonne sur cette fenêtre.
+**Exemple :** Le 10 août, une observation pour la Haute-Garonne et une pour l'Aude comptent comme deux journées-départements, même si elles concernent la même date. Pour un seul département, chaque date observée compte une fois.
+
+**À ne pas confondre :** Le nombre de journées-départements n'est pas le nombre de dates distinctes du calendrier ni le nombre réel de jours de mobilisation des équipes. Par exemple, si 13 départements sont observés le même jour, cela représente 13 journées-départements.
 
 **Statut :** proposé
 
